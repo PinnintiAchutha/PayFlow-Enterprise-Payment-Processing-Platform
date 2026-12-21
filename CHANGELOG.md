@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 4 (Database Models & Migrations)**:
+  - Complete 26-table normalized relational schema across wallets, payments, transactions, refunds, double-entry ledger, fraud alerts, settlements, reconciliation, notifications, and hash-chained audit logs.
+  - Alembic configuration (`alembic.ini`, `migrations/env.py`) and initial schema revision verified via upgrade/downgrade tests.
+  - Idempotent `EnterpriseSeeder` and `scripts/seed_data.py` CLI.
 - **Phase 3 (User & Merchant Management)**:
   - Normalized `Customer`, `Merchant`, `MerchantVerificationReview`, and `APIClient` models and schemas.
   - `UserProfileService` with customer auto-provisioning, billing preferences, and admin activation controls.

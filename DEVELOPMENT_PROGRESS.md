@@ -9,8 +9,8 @@ This document tracks verified phase-by-phase engineering progress across all 20 
 | Phase 1 | Project architecture and foundation | Completed | PRs #1-#5: core settings, logging, exceptions, Decimal money engine, DB session/base repo, FastAPI app, Docker & docs (19 unit tests passing) |
 | Phase 2 | Authentication and authorization | Completed | PRs #6-#10: bcrypt policy, JWT access/refresh/verify tokens, RBAC matrix, User/Role/Permission/Session models, AuthService lockout & rotation, auth endpoints (33 tests passing) |
 | Phase 3 | User and merchant management | Completed | PRs #11-#15: Customer, Merchant, KYC Review, and APIClient models/services/APIs with key rotation & masking (42 tests passing) |
-| Phase 4 | Database models and migrations | In Progress | Next up: Full 16-table normalized schema, Alembic env & migrations, seed CLI |
-| Phase 5 | Payment processing engine | Pending | - |
+| Phase 4 | Database models and migrations | Completed | PRs #16-#20: 26-table normalized schema, Alembic upgrade/downgrade migrations, idempotent EnterpriseSeeder, database docs (48 tests passing) |
+| Phase 5 | Payment processing engine | In Progress | Next up: Simulated gateway adapter, payment initiation/auth/capture/cancel state machine, idempotency protection |
 | Phase 6 | Transaction management | Pending | - |
 | Phase 7 | Refund processing | Pending | - |
 | Phase 8 | Wallet management | Pending | - |
