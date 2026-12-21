@@ -10,12 +10,15 @@ from app.schemas.transactions import TransactionResponse
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 
-def _sanitize_csv_cell(value: object) -> str:
+def sanitize_csv_cell(value: object) -> str:
     """Neutralize spreadsheet formula injection in exported CSV cells."""
     text = "" if value is None else str(value)
     if text.startswith(_FORMULA_PREFIXES):
         return f"'{text}"
     return text
+
+
+_sanitize_csv_cell = sanitize_csv_cell
 
 
 class TransactionExporter:
