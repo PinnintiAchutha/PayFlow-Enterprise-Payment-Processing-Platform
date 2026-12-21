@@ -5,6 +5,11 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 18 (Security & Audit Management)**:
+  - `AuditLogRepository` & `APIUsageLogRepository` with hash-chain traversal, retention cleanup, and telemetry metrics.
+  - `AuditService` implementing SHA-256 hash chaining, tamper detection, PII redaction, and retention purge hooks in `AuthService` and `MerchantService`.
+  - `RateLimitMiddleware` (sliding window + strict auth buckets), `SecurityHeadersMiddleware`, `CSRFProtectionMiddleware`, and `APIUsageTelemetryMiddleware`.
+  - `/api/v1/audit/*` REST endpoints and integration tests.
 - **Phase 17 (Reporting & Analytics)**:
   - `AnalyticsQueryEngine` and Pydantic report schemas for daily payment performance, monthly transaction rollups, merchant scorecards, refund breakdowns, and method approval funnels.
   - `ReportExporter` generating formatted multi-section ReportLab PDFs and formula-safe CSV exports reusing `sanitize_csv_cell`.
