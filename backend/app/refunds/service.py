@@ -28,6 +28,7 @@ from app.schemas.refunds import (
     RefundReviewRequest,
 )
 from app.services.base import BaseService
+from app.services.ledger_service import LedgerService
 
 _PRIVILEGED_REFUND_ROLES = frozenset(
     {
@@ -117,6 +118,12 @@ class RefundService(BaseService):
                 gateway_reference=gw_res.gateway_reference,
                 notes=f"Refund {refund.refund_reference}: {refund.reason}",
             )
+        )
+        LedgerService(self.session).record_refund_journal(
+            refund_reference=refund.refund_reference,
+            refund_amount=refund.amount,
+            currency=curr,
+            commit=False,
         )
 
     def create_refund(

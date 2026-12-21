@@ -14,8 +14,8 @@ This document tracks verified phase-by-phase engineering progress across all 20 
 | Phase 6 | Transaction management | Completed | PRs #27-#29: TransactionService, multi-criteria filtering, summary aggregation, safe CSV/JSON exports, `/api/v1/transactions/*` APIs (62 tests passing) |
 | Phase 7 | Refund processing | Completed | PRs #30-#31: RefundService, cumulative refundable balance enforcement, partial/full refunds, approval workflow & reports, `/api/v1/refunds/*` APIs (65 tests passing) |
 | Phase 8 | Wallet management | Completed | PRs #32-#34: Virtual wallets, optimistic-locked atomic balance updates, peer transfers, 24h/30d spending limits, freeze controls, statements (69 tests passing) |
-| Phase 9 | Ledger and accounting engine | In Progress | Next up: Double-entry chart of accounts, balanced journal posting, trial balance & accounting integrity |
-| Phase 10 | Fraud detection and risk management | Pending | - |
+| Phase 9 | Ledger and accounting engine | Completed | PRs #35-#38: Double-entry Chart of Accounts, balanced journal posting, trial balance, automated payment & refund ledger hooks (74 tests passing) |
+| Phase 10 | Fraud detection and risk management | In Progress | Next up: Rule-based fraud scoring engine, velocity & anomaly rules, FraudAlert workflow |
 | Phase 11 | Settlement processing | Pending | - |
 | Phase 12 | Reconciliation engine | Pending | - |
 | Phase 13 | Admin dashboard | Pending | - |
