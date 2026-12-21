@@ -1,0 +1,22 @@
+application:
+  name: PayFlow Enterprise Payment Processing Platform
+  version: "0.1.0"
+  default_currency: USD
+
+fees:
+  platform_rate: "0.0250"
+  fixed_fee: "0.30"
+
+fraud:
+  high_amount_threshold: "10000.00"
+  velocity_window_minutes: 10
+  velocity_max_count: 5
+  review_score: 55
+  auto_block_score: 85
+
+settlement:
+  hold_hours: 24
+  schedule_cron: "0 2 * * *"
+
+audit:
+  retention_days: 2555
