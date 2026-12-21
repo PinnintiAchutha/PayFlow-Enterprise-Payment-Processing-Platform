@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="analytics-page-root" class="vstack gap-4">
+  <div class="pf-card p-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <h2 class="h6 fw-bold mb-0">Financial Analytics &amp; Regulatory Exports</h2>
+        <small class="text-muted">Live payment performance, ledger trial balance, and export center</small>
+      </div>
+      <div class="d-flex gap-2">
+        <button id="ana-export-csv-btn" class="btn btn-outline-success btn-sm" type="button">Download CSV Report</button>
+        <button id="ana-export-pdf-btn" class="btn btn-outline-danger btn-sm" type="button">Download PDF Summary</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-4"><div class="pf-kpi-card p-3"><div class="pf-kpi-label">Settled Net Payouts</div><div id="ana-settled-net" class="pf-kpi-value">$0.00</div></div></div>
+    <div class="col-md-4"><div class="pf-kpi-card p-3"><div class="pf-kpi-label">Fraud Confirmation Rate</div><div id="ana-fraud-rate" class="pf-kpi-value">0.00%</div></div></div>
+    <div class="col-md-4"><div class="pf-kpi-card p-3"><div class="pf-kpi-label">Reconciliation Match Rate</div><div id="ana-recon-rate" class="pf-kpi-value">0.00%</div></div></div>
+  </div>
+
+  <div class="pf-card p-3">
+    <h3 class="h6 fw-bold mb-3">Double-Entry Trial Balance (USD)</h3>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr class="text-muted small">
+            <th>Code</th>
+            <th>Account</th>
+            <th>Type</th>
+            <th>Debits</th>
+            <th>Credits</th>
+            <th>Net Balance</th>
+          </tr>
+        </thead>
+        <tbody id="ana-tb-body">
+          <tr><td colspan="6" class="text-muted small">Loading trial balance...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/operations.js"></script>
+{% endblock %}

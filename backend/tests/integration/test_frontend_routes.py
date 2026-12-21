@@ -23,6 +23,7 @@ def test_auth_pages_and_static_assets_serve_cleanly(client: TestClient) -> None:
     assert client.get("/static/js/api.js").status_code == 200
     assert client.get("/static/js/auth.js").status_code == 200
     assert client.get("/static/js/dashboards.js").status_code == 200
+    assert client.get("/static/js/operations.js").status_code == 200
     assert client.get("/static/images/payflow-mark.svg").status_code == 200
 
 
@@ -37,3 +38,21 @@ def test_role_dashboard_pages_render_html(client: TestClient) -> None:
         assert res.status_code == 200
         assert marker in res.text
         assert "pf-sidebar" in res.text
+
+
+def test_all_operations_frontend_pages_render(client: TestClient) -> None:
+    """All operational fintech UI pages render valid HTML with expected containers."""
+    for path, marker in [
+        ("/payments", "payments-page-root"),
+        ("/transactions", "transactions-page-root"),
+        ("/refunds", "refunds-page-root"),
+        ("/wallets", "wallets-page-root"),
+        ("/fraud", "fraud-page-root"),
+        ("/settlements", "settlements-page-root"),
+        ("/analytics", "analytics-page-root"),
+        ("/settings", "settings-page-root"),
+    ]:
+        res = client.get(path)
+        assert res.status_code == 200
+        assert marker in res.text
+        assert "operations.js" in res.text

@@ -18,11 +18,11 @@ This document tracks verified phase-by-phase engineering progress across all 20 
 | Phase 10 | Fraud detection and risk management | Completed | PRs #39-#41: FraudRuleEngine (9 rules), FraudAlertRepository/Service, investigation lifecycle, `/api/v1/fraud/*` APIs & PaymentService block/review hook (80 tests passing) |
 | Phase 11 | Settlement processing | Completed | PRs #42-#44: SettlementRepository/Service, fee & refund deduction batching, simulated payout/retry/cancel, ledger payout clearing, `/api/v1/settlements/*` APIs (83 tests passing) |
 | Phase 12 | Reconciliation engine | Completed | PRs #45-#47: ReconciliationMatcher, ReconciliationService, discrepancy detection (`amount_mismatch`, `status_mismatch`, `missing_in_gateway`, `missing_internally`), resolution workflow, `/api/v1/reconciliation/*` APIs (88 tests passing) |
-| Phase 13 | Admin dashboard | In Progress | Next up: Backend dashboard aggregation APIs & full Bootstrap 5 interactive frontend suite (Phases 13-15) |
-| Phase 14 | Merchant dashboard | Pending | - |
-| Phase 15 | Customer dashboard | Pending | - |
+| Phase 13 | Admin dashboard | Completed | PRs #51-#55: DashboardService platform telemetry, `/api/v1/dashboards/admin`, Bootstrap 5 Admin Console with Chart.js & KYC review actions |
+| Phase 14 | Merchant dashboard | Completed | PRs #51-#55: Merchant dashboard aggregation, `/api/v1/dashboards/merchant`, onboarding & settlement scheduling UI |
+| Phase 15 | Customer dashboard | Completed | PRs #51-#55: Customer wallet/spend aggregation, `/api/v1/dashboards/customer`, interactive Hub + full operations web suite (`/payments`, `/transactions`, `/refunds`, `/wallets`, `/fraud`, `/settlements`, `/analytics`, `/settings`) (95 tests passing) |
 | Phase 16 | Notification system | Completed | PRs #48-#50: NotificationRepository, templates & NotificationService, event hooks across payments/refunds/settlements, `/api/v1/notifications/*` APIs (91 tests passing) |
-| Phase 17 | Reporting and analytics | Pending | - |
+| Phase 17 | Reporting and analytics | In Progress | Next up: Daily/monthly reports, merchant performance, refund/approval analytics, and ReportLab PDF & CSV exporters |
 | Phase 18 | Security and audit management | Pending | - |
 | Phase 19 | API documentation, integration testing and optimization | Pending | - |
 | Phase 20 | Final verification, deployment and documentation | Pending | - |
