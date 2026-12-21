@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.router import api_router
 from app.api.v1.health import router as health_router
@@ -12,6 +13,8 @@ from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, get_logger
 from app.middleware.error_handler import register_exception_handlers
 from app.middleware.request_context import RequestContextMiddleware
+from app.web.routes import STATIC_DIR
+from app.web.routes import router as web_router
 
 logger = get_logger(__name__)
 
@@ -58,8 +61,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
 
+    if STATIC_DIR.exists():
+        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
     app.include_router(health_router)
     app.include_router(api_router)
+    app.include_router(web_router)
 
     return app
 
