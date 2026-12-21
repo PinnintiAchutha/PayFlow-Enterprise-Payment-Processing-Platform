@@ -95,3 +95,25 @@ class SettlementSummaryResponse(PayFlowBaseSchema):
     total_fees_settled: Decimal
     total_refund_deductions: Decimal
     total_net_payouts: Decimal
+
+
+class CurrencyLiquidityPositionResponse(PayFlowBaseSchema):
+    """Single-currency clearing obligation and wallet float exposure."""
+
+    currency: Currency
+    scheduled_settlement_obligations: Decimal
+    unsettled_accrued_net: Decimal
+    active_wallet_float: Decimal
+    total_obligations: Decimal
+    net_buffer_ratio_percent: Decimal
+
+
+class TreasuryForecastResponse(PayFlowBaseSchema):
+    """Consolidated multi-currency treasury forecast converted to reporting currency."""
+
+    reporting_currency: Currency
+    total_obligations_reporting: Decimal
+    total_wallet_float_reporting: Decimal
+    currencies_with_exposure: int
+    positions: list[CurrencyLiquidityPositionResponse]
+    alerts: list[str]

@@ -97,3 +97,48 @@ class TrialBalanceResponse(PayFlowBaseSchema):
     total_credits: Decimal
     is_balanced: bool
     accounts: list[TrialBalanceLine]
+
+
+class StatementAccountLineSchema(PayFlowBaseSchema):
+    """Single account balance line in Balance Sheet or Income Statement."""
+
+    account_code: str
+    account_name: str
+    account_type: str
+    balance: Decimal
+
+
+class IncomeStatementResponse(PayFlowBaseSchema):
+    """Profit and loss summary derived from revenue and expense ledger accounts."""
+
+    currency: Currency
+    generated_at: datetime
+    total_revenue: Decimal
+    total_expenses: Decimal
+    net_income: Decimal
+    revenue_lines: list[StatementAccountLineSchema]
+    expense_lines: list[StatementAccountLineSchema]
+
+
+class BalanceSheetResponse(PayFlowBaseSchema):
+    """Double-entry Balance Sheet proving Assets == Liabilities + Equity + Net Income."""
+
+    currency: Currency
+    generated_at: datetime
+    total_assets: Decimal
+    total_liabilities: Decimal
+    total_equity_including_income: Decimal
+    is_balanced: bool
+    asset_lines: list[StatementAccountLineSchema]
+    liability_lines: list[StatementAccountLineSchema]
+    equity_lines: list[StatementAccountLineSchema]
+
+
+class InvariantCheckResponse(PayFlowBaseSchema):
+    """Full accounting and wallet invariant check summary."""
+
+    checked_journal_batches: int
+    checked_ledger_accounts: int
+    checked_wallets: int
+    all_passed: bool
+    violations: list[str]

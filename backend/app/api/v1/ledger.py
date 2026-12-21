@@ -1,12 +1,19 @@
 """Double-entry accounting ledger, journal posting, and trial balance endpoints."""
 
+from dataclasses import asdict
+
 from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.constants import Currency
 from app.core.database import get_db
+from app.ledger.invariants import AccountingInvariantVerifier
+from app.ledger.statements import FinancialStatementGenerator
 from app.schemas.common import PaginatedResponse, PaginationMeta, PaginationParams, SuccessResponse
 from app.schemas.ledger import (
+    BalanceSheetResponse,
+    IncomeStatementResponse,
+    InvariantCheckResponse,
     JournalPostRequest,
     LedgerAccountCreateRequest,
     LedgerAccountResponse,
@@ -124,5 +131,62 @@ def get_trial_balance(
     return SuccessResponse(
         message="Trial balance generated.",
         data=tb,
+        request_id=getattr(request.state, "request_id", None),
+    )
+
+
+@router.get("/statements/income-statement", response_model=SuccessResponse[IncomeStatementResponse])
+def get_income_statement(
+    request: Request,
+    currency: Currency = Query(default=Currency.USD),
+    _: AuthPrincipal = Depends(require_permissions(PermissionCode.LEDGER_READ)),
+    db: Session = Depends(get_db),
+) -> SuccessResponse[IncomeStatementResponse]:
+    """Generate GAAP-aligned profit and loss statement for a reporting currency."""
+    report = FinancialStatementGenerator(db).generate_income_statement(currency)
+    return SuccessResponse(
+        message="Income statement generated.",
+        data=IncomeStatementResponse.model_validate(asdict(report)),
+        request_id=getattr(request.state, "request_id", None),
+    )
+
+
+@router.get("/statements/balance-sheet", response_model=SuccessResponse[BalanceSheetResponse])
+def get_balance_sheet(
+    request: Request,
+    currency: Currency = Query(default=Currency.USD),
+    _: AuthPrincipal = Depends(require_permissions(PermissionCode.LEDGER_READ)),
+    db: Session = Depends(get_db),
+) -> SuccessResponse[BalanceSheetResponse]:
+    """Generate double-entry Balance Sheet verifying Assets == Liabilities + Equity."""
+    report = FinancialStatementGenerator(db).generate_balance_sheet(currency)
+    return SuccessResponse(
+        message="Balance sheet generated.",
+        data=BalanceSheetResponse.model_validate(asdict(report)),
+        request_id=getattr(request.state, "request_id", None),
+    )
+
+
+@router.get(
+    "/statements/verify-invariants",
+    response_model=SuccessResponse[InvariantCheckResponse],
+)
+def verify_accounting_invariants(
+    request: Request,
+    _: AuthPrincipal = Depends(require_permissions(PermissionCode.LEDGER_READ)),
+    db: Session = Depends(get_db),
+) -> SuccessResponse[InvariantCheckResponse]:
+    """Verify ledger journal parity, account balance replay, and wallet chain integrity."""
+    report = AccountingInvariantVerifier(db).verify_all()
+    payload = InvariantCheckResponse(
+        checked_journal_batches=report.checked_journal_batches,
+        checked_ledger_accounts=report.checked_ledger_accounts,
+        checked_wallets=report.checked_wallets,
+        all_passed=report.all_passed,
+        violations=report.violations,
+    )
+    return SuccessResponse(
+        message="Accounting invariant verification completed.",
+        data=payload,
         request_id=getattr(request.state, "request_id", None),
     )

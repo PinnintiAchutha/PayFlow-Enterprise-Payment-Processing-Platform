@@ -1,5 +1,8 @@
 """Merchant settlement scheduling, execution, retry, cancellation, and summary endpoints."""
 
+from dataclasses import asdict
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -17,9 +20,11 @@ from app.schemas.settlements import (
     SettlementResponse,
     SettlementScheduleRequest,
     SettlementSummaryResponse,
+    TreasuryForecastResponse,
 )
 from app.security.dependencies import AuthPrincipal, require_permissions
 from app.security.rbac import PermissionCode
+from app.settlements.liquidity import TreasuryLiquidityForecaster
 from app.settlements.service import SettlementService
 
 router = APIRouter(prefix="/settlements", tags=["Settlement Processing"])
@@ -129,6 +134,26 @@ def get_settlement_summary(
     return SuccessResponse(
         message="Settlement summary generated.",
         data=summary,
+        request_id=getattr(request.state, "request_id", None),
+    )
+
+
+@router.get("/liquidity-forecast", response_model=SuccessResponse[TreasuryForecastResponse])
+def get_liquidity_forecast(
+    request: Request,
+    reporting_currency: Currency = Query(default=Currency.USD),
+    warning_threshold: Decimal = Query(default=Decimal("100000.00"), gt=Decimal("0")),
+    _: AuthPrincipal = Depends(require_permissions(PermissionCode.RECONCILIATION_READ)),
+    db: Session = Depends(get_db),
+) -> SuccessResponse[TreasuryForecastResponse]:
+    """Compute cross-currency settlement obligations and wallet float liquidity coverage."""
+    report = TreasuryLiquidityForecaster(db).build_forecast(
+        reporting_currency=reporting_currency,
+        warning_obligation_threshold=warning_threshold,
+    )
+    return SuccessResponse(
+        message="Treasury liquidity forecast generated.",
+        data=TreasuryForecastResponse.model_validate(asdict(report)),
         request_id=getattr(request.state, "request_id", None),
     )
 
