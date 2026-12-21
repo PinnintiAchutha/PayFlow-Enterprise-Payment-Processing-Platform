@@ -17,6 +17,7 @@ from app.core.exceptions import AuthorizationError, ConflictError, LimitExceeded
 from app.core.identifiers import generate_reference
 from app.core.money import quantize_amount
 from app.models.payments_wallets import Payment, Refund, Transaction
+from app.notifications.service import NotificationService
 from app.payments.gateway import SimulatedPaymentGateway
 from app.payments.state_machine import PaymentStateMachine
 from app.repositories.payments import PaymentRepository, RefundRepository, TransactionRepository
@@ -124,6 +125,17 @@ class RefundService(BaseService):
             refund_amount=refund.amount,
             currency=curr,
             commit=False,
+        )
+        merchant = self.merchants.get_by_id(payment.merchant_id)
+        NotificationService(self.session).notify_refund_status(
+            customer_user_id=payment.customer_user_id,
+            merchant_owner_user_id=merchant.owner_user_id if merchant else None,
+            merchant_id=payment.merchant_id,
+            refund_reference=refund.refund_reference,
+            payment_reference=payment.payment_reference,
+            amount=refund.amount,
+            currency=refund.currency,
+            status=refund.status,
         )
 
     def create_refund(
