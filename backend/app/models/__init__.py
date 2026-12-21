@@ -16,9 +16,19 @@ from app.models.base import (
     TimestampMixin,
     UUIDPrimaryKeyMixin,
 )
+from app.models.users_merchants import (
+    APIClient,
+    Customer,
+    Merchant,
+    MerchantVerificationReview,
+)
 
 __all__ = [
+    "APIClient",
     "Base",
+    "Customer",
+    "Merchant",
+    "MerchantVerificationReview",
     "MoneyColumnType",
     "OptimisticLockMixin",
     "Permission",
