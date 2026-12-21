@@ -20,6 +20,7 @@ from app.middleware.security_headers import (
     CSRFProtectionMiddleware,
     SecurityHeadersMiddleware,
 )
+from app.middleware.versioning import APIVersioningMiddleware
 from app.web.routes import STATIC_DIR
 from app.web.routes import router as web_router
 
@@ -69,6 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RateLimitMiddleware, settings=cfg)
     app.add_middleware(APIUsageTelemetryMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
+    app.add_middleware(APIVersioningMiddleware)
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
 
