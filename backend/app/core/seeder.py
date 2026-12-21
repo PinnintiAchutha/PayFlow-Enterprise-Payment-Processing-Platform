@@ -11,7 +11,7 @@ from app.core.constants import Currency, MerchantStatus, UserRole, WalletStatus
 from app.core.identifiers import generate_reference
 from app.models.auth import User
 from app.models.finance_compliance import LedgerAccount
-from app.models.payments_wallets import Wallet
+from app.models.payments_wallets import Wallet, WalletTransaction
 from app.models.users_merchants import Customer, Merchant
 from app.security.passwords import hash_password
 from app.services.auth_service import AuthService
@@ -113,18 +113,31 @@ class EnterpriseSeeder:
         if self.session.execute(stmt).scalar_one_or_none() is not None:
             return False
 
-        self.session.add(
-            Wallet(
-                wallet_reference=generate_reference("wal"),
-                owner_user_id=owner_user_id,
-                merchant_id=merchant_id,
-                wallet_type=wallet_type,
-                currency=currency.value,
-                status=WalletStatus.ACTIVE.value,
-                available_balance=initial_balance,
-                pending_balance=Decimal("0.0000"),
-            )
+        wallet = Wallet(
+            wallet_reference=generate_reference("wal"),
+            owner_user_id=owner_user_id,
+            merchant_id=merchant_id,
+            wallet_type=wallet_type,
+            currency=currency.value,
+            status=WalletStatus.ACTIVE.value,
+            available_balance=initial_balance,
+            pending_balance=Decimal("0.0000"),
         )
+        self.session.add(wallet)
+        if initial_balance > Decimal("0"):
+            self.session.flush()
+            self.session.add(
+                WalletTransaction(
+                    wallet_id=wallet.id,
+                    reference=generate_reference("wtx"),
+                    operation_type="credit",
+                    amount=initial_balance,
+                    currency=currency.value,
+                    balance_before=Decimal("0.0000"),
+                    balance_after=initial_balance,
+                    description="Initial seeded wallet opening balance",
+                )
+            )
         return True
 
     def seed_all(self) -> SeedResult:
