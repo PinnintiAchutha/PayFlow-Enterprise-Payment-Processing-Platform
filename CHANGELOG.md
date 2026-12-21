@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 6 (Transaction Management)**:
+  - `TransactionService` with role-scoped search, multi-criteria filtering, status transitions, and decimal-safe summaries.
+  - `TransactionExporter` generating formula-safe CSV and structured JSON downloads.
+  - `/api/v1/transactions/*` REST endpoints and integration tests.
 - **Phase 5 (Payment Processing Engine)**:
   - Internal `SimulatedPaymentGateway` with deterministic QA hooks and HMAC signature verification.
   - `PaymentStateMachine` enforcing lifecycle transitions and `IdempotencyService` preventing duplicate charges.
