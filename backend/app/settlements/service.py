@@ -22,6 +22,7 @@ from app.core.identifiers import generate_reference
 from app.core.money import quantize_amount
 from app.models.finance_compliance import Settlement, SettlementItem
 from app.models.payments_wallets import Transaction
+from app.notifications.service import NotificationService
 from app.repositories.settlements import SettlementItemRepository, SettlementRepository
 from app.repositories.users_merchants import MerchantRepository
 from app.schemas.settlements import (
@@ -179,6 +180,16 @@ class SettlementService(BaseService):
                 currency=Currency(settlement.currency),
                 commit=False,
             )
+
+        NotificationService(self.session).notify_settlement_status(
+            merchant_owner_user_id=merchant.owner_user_id,
+            merchant_id=merchant.id,
+            settlement_reference=settlement.settlement_reference,
+            net_payout_amount=settlement.net_payout_amount,
+            currency=settlement.currency,
+            status=settlement.status,
+            failure_reason=settlement.failure_reason,
+        )
 
         if commit:
             self.session.commit()

@@ -29,6 +29,7 @@ from app.core.money import calculate_fee, quantize_amount, validate_positive_amo
 from app.fraud.service import FraudService
 from app.models.payments_wallets import Payment, Transaction
 from app.models.users_merchants import Merchant
+from app.notifications.service import NotificationService
 from app.payments.gateway import GatewayAuthRequest, SimulatedPaymentGateway
 from app.payments.idempotency import IdempotencyService
 from app.payments.state_machine import PaymentStateMachine
@@ -269,6 +270,15 @@ class PaymentService(BaseService):
                 notes=auth_res.reason_message or "Authorization declined",
             )
             self.transactions.create(tx)
+            NotificationService(self.session).notify_payment_status(
+                customer_user_id=customer_user_id,
+                merchant_owner_user_id=merchant.owner_user_id,
+                merchant_id=merchant.id,
+                payment_reference=payment.payment_reference,
+                amount=amount,
+                currency=payload.currency.value,
+                status=payment.status,
+            )
         else:
             PaymentStateMachine.assert_transition(payment.status, PaymentStatus.AUTHORIZED)
             payment.status = PaymentStatus.AUTHORIZED.value
@@ -321,6 +331,15 @@ class PaymentService(BaseService):
                     currency=payload.currency,
                     commit=False,
                 )
+            NotificationService(self.session).notify_payment_status(
+                customer_user_id=customer_user_id,
+                merchant_owner_user_id=merchant.owner_user_id,
+                merchant_id=merchant.id,
+                payment_reference=payment.payment_reference,
+                amount=amount,
+                currency=payload.currency.value,
+                status=payment.status,
+            )
 
         response = PaymentResponse.model_validate(payment)
         if idempotency_key:
@@ -402,6 +421,15 @@ class PaymentService(BaseService):
             net_amount=net_amount,
             currency=Currency(payment.currency),
             commit=False,
+        )
+        NotificationService(self.session).notify_payment_status(
+            customer_user_id=payment.customer_user_id,
+            merchant_owner_user_id=merchant.owner_user_id,
+            merchant_id=merchant.id,
+            payment_reference=payment.payment_reference,
+            amount=capture_amount,
+            currency=payment.currency,
+            status=payment.status,
         )
 
         self.session.commit()
