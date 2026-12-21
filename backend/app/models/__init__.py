@@ -16,6 +16,14 @@ from app.models.base import (
     TimestampMixin,
     UUIDPrimaryKeyMixin,
 )
+from app.models.payments_wallets import (
+    IdempotencyRecord,
+    Payment,
+    Refund,
+    Transaction,
+    Wallet,
+    WalletTransaction,
+)
 from app.models.users_merchants import (
     APIClient,
     Customer,
@@ -27,17 +35,23 @@ __all__ = [
     "APIClient",
     "Base",
     "Customer",
+    "IdempotencyRecord",
     "Merchant",
     "MerchantVerificationReview",
     "MoneyColumnType",
     "OptimisticLockMixin",
+    "Payment",
     "Permission",
+    "Refund",
     "Role",
     "RolePermission",
     "SoftDeleteMixin",
     "TimestampMixin",
+    "Transaction",
     "UUIDPrimaryKeyMixin",
     "User",
     "UserRoleAssignment",
     "UserSession",
+    "Wallet",
+    "WalletTransaction",
 ]
