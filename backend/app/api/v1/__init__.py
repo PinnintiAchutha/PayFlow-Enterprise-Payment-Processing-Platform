@@ -6,6 +6,7 @@ from app.api.v1.api_clients import router as api_clients_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.health import router as health_router
 from app.api.v1.merchants import router as merchants_router
+from app.api.v1.payments import router as payments_router
 from app.api.v1.users import router as users_router
 
 v1_router = APIRouter()
@@ -14,3 +15,4 @@ v1_router.include_router(auth_router)
 v1_router.include_router(users_router)
 v1_router.include_router(merchants_router)
 v1_router.include_router(api_clients_router)
+v1_router.include_router(payments_router)
