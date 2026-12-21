@@ -8,6 +8,7 @@ from app.api.v1.fraud import router as fraud_router
 from app.api.v1.health import router as health_router
 from app.api.v1.ledger import router as ledger_router
 from app.api.v1.merchants import router as merchants_router
+from app.api.v1.notifications import router as notifications_router
 from app.api.v1.payments import router as payments_router
 from app.api.v1.reconciliation import router as reconciliation_router
 from app.api.v1.refunds import router as refunds_router
@@ -30,3 +31,4 @@ v1_router.include_router(ledger_router)
 v1_router.include_router(fraud_router)
 v1_router.include_router(settlements_router)
 v1_router.include_router(reconciliation_router)
+v1_router.include_router(notifications_router)
