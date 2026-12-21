@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 7 (Refund Processing)**:
+  - `RefundService` enforcing cumulative refundable limits, partial/full refunds, and payment state transitions.
+  - Finance/merchant approval & rejection workflow and refund summary reporting.
+  - `/api/v1/refunds/*` REST endpoints and integration tests.
 - **Phase 6 (Transaction Management)**:
   - `TransactionService` with role-scoped search, multi-criteria filtering, status transitions, and decimal-safe summaries.
   - `TransactionExporter` generating formula-safe CSV and structured JSON downloads.

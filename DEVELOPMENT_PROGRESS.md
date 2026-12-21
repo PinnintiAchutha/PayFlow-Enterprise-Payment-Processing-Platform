@@ -12,8 +12,8 @@ This document tracks verified phase-by-phase engineering progress across all 20 
 | Phase 4 | Database models and migrations | Completed | PRs #16-#20: 26-table normalized schema, Alembic upgrade/downgrade migrations, idempotent EnterpriseSeeder, database docs (48 tests passing) |
 | Phase 5 | Payment processing engine | Completed | PRs #21-#26: SimulatedPaymentGateway, PaymentStateMachine, IdempotencyService, PaymentService, `/api/v1/payments/*` APIs (59 tests passing) |
 | Phase 6 | Transaction management | Completed | PRs #27-#29: TransactionService, multi-criteria filtering, summary aggregation, safe CSV/JSON exports, `/api/v1/transactions/*` APIs (62 tests passing) |
-| Phase 7 | Refund processing | In Progress | Next up: Full/partial refund engine, cumulative refund cap validation, refund workflow & reports |
-| Phase 8 | Wallet management | Pending | - |
+| Phase 7 | Refund processing | Completed | PRs #30-#31: RefundService, cumulative refundable balance enforcement, partial/full refunds, approval workflow & reports, `/api/v1/refunds/*` APIs (65 tests passing) |
+| Phase 8 | Wallet management | In Progress | Next up: Virtual wallets, atomic credit/debit/transfer, daily/monthly limits, double-spend prevention |
 | Phase 9 | Ledger and accounting engine | Pending | - |
 | Phase 10 | Fraud detection and risk management | Pending | - |
 | Phase 11 | Settlement processing | Pending | - |
