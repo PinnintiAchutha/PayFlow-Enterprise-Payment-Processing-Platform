@@ -10,6 +10,7 @@ from app.api.v1.payments import router as payments_router
 from app.api.v1.refunds import router as refunds_router
 from app.api.v1.transactions import router as transactions_router
 from app.api.v1.users import router as users_router
+from app.api.v1.wallets import router as wallets_router
 
 v1_router = APIRouter()
 v1_router.include_router(health_router)
@@ -20,3 +21,4 @@ v1_router.include_router(api_clients_router)
 v1_router.include_router(payments_router)
 v1_router.include_router(transactions_router)
 v1_router.include_router(refunds_router)
+v1_router.include_router(wallets_router)

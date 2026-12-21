@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 8 (Wallet Management)**:
+  - `WalletRepository` with optimistic row-version locking (`version`) preventing double-spending.
+  - `WalletService` supporting atomic credit/debit, peer-to-peer transfers, 24h/30d limit checks, freeze controls, and statements.
+  - `/api/v1/wallets/*` REST endpoints and integration tests.
 - **Phase 7 (Refund Processing)**:
   - `RefundService` enforcing cumulative refundable limits, partial/full refunds, and payment state transitions.
   - Finance/merchant approval & rejection workflow and refund summary reporting.
