@@ -11,8 +11,14 @@ from app.api.router import api_router
 from app.api.v1.health import router as health_router
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, get_logger
+from app.middleware.api_usage import APIUsageTelemetryMiddleware
 from app.middleware.error_handler import register_exception_handlers
+from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.request_context import RequestContextMiddleware
+from app.middleware.security_headers import (
+    CSRFProtectionMiddleware,
+    SecurityHeadersMiddleware,
+)
 from app.web.routes import STATIC_DIR
 from app.web.routes import router as web_router
 
@@ -58,6 +64,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(CSRFProtectionMiddleware)
+    app.add_middleware(RateLimitMiddleware, settings=cfg)
+    app.add_middleware(APIUsageTelemetryMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
 
