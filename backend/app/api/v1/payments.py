@@ -6,9 +6,16 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_settings
 from app.core.constants import UserRole
 from app.core.database import get_db
+from app.payments.batch_processor import BatchPaymentProcessor
+from app.payments.fx_engine import SimulatedFXRateEngine
 from app.payments.service import PaymentService
 from app.schemas.common import PaginatedResponse, PaginationMeta, PaginationParams, SuccessResponse
 from app.schemas.payments import (
+    BatchExecutionResponse,
+    BatchPaymentCSVRequest,
+    BatchRowOutcomeResponse,
+    FXQuoteRequest,
+    FXQuoteResponse,
     PaymentCancelRequest,
     PaymentCaptureRequest,
     PaymentInitiateRequest,
@@ -199,5 +206,82 @@ def cancel_payment(
     return SuccessResponse(
         message="Payment cancelled.",
         data=cancelled,
+        request_id=getattr(request.state, "request_id", None),
+    )
+
+
+@router.post(
+    "/batch",
+    status_code=status.HTTP_200_OK,
+    response_model=SuccessResponse[BatchExecutionResponse],
+)
+def process_payment_batch_csv(
+    payload: BatchPaymentCSVRequest,
+    request: Request,
+    principal: AuthPrincipal = Depends(require_permissions(PermissionCode.ADMIN_DASHBOARD)),
+    db: Session = Depends(get_db),
+) -> SuccessResponse[BatchExecutionResponse]:
+    """Validate or execute a bulk CSV payment batch with row-level error isolation."""
+    _ = principal
+    report = BatchPaymentProcessor(db).process_csv(
+        payload.raw_csv,
+        dry_run=payload.dry_run,
+        max_rows=payload.max_rows,
+    )
+    response_data = BatchExecutionResponse(
+        batch_reference=report.batch_reference,
+        dry_run=report.dry_run,
+        total_rows=report.total_rows,
+        valid_rows=report.valid_rows,
+        succeeded_count=report.succeeded_count,
+        failed_count=report.failed_count,
+        total_accepted_amount=report.total_accepted_amount,
+        row_outcomes=[
+            BatchRowOutcomeResponse(
+                row_number=row.row_number,
+                succeeded=row.succeeded,
+                payment_reference=row.payment_reference,
+                amount=row.amount,
+                error_message=row.error_message,
+            )
+            for row in report.row_outcomes
+        ],
+    )
+    return SuccessResponse(
+        message="Batch dry-run validated." if payload.dry_run else "Batch processed.",
+        data=response_data,
+        request_id=getattr(request.state, "request_id", None),
+    )
+
+
+@router.post("/fx-quote", response_model=SuccessResponse[FXQuoteResponse])
+def generate_fx_quote(
+    payload: FXQuoteRequest,
+    request: Request,
+    principal: AuthPrincipal = Depends(require_permissions(PermissionCode.PAYMENTS_READ)),
+) -> SuccessResponse[FXQuoteResponse]:
+    """Generate a Decimal-safe simulated FX conversion quote."""
+    _ = principal
+    quote = SimulatedFXRateEngine().quote_conversion(
+        amount=payload.amount,
+        source_currency=payload.source_currency,
+        target_currency=payload.target_currency,
+        spread_bps=payload.spread_bps,
+    )
+    return SuccessResponse(
+        message="FX quote generated.",
+        data=FXQuoteResponse(
+            quote_reference=quote.quote_reference,
+            source_currency=quote.source_currency,
+            target_currency=quote.target_currency,
+            source_amount=quote.source_amount,
+            mid_rate=quote.mid_rate,
+            applied_rate=quote.applied_rate,
+            spread_bps=quote.spread_bps,
+            gross_converted_amount=quote.gross_converted_amount,
+            fx_fee_target_amount=quote.fx_fee_target_amount,
+            net_converted_amount=quote.net_converted_amount,
+            expires_at=quote.expires_at,
+        ),
         request_id=getattr(request.state, "request_id", None),
     )
