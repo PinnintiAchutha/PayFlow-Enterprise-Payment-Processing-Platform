@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="admin-dashboard-root" class="vstack gap-4">
+  <div id="admin-access-alert" class="alert alert-warning d-none">
+    Administrator or Risk/Finance privileges are required to view executive telemetry.
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Gross Payment Volume</div>
+        <div id="adm-gross-volume" class="pf-kpi-value mt-1">$0.00</div>
+        <small class="text-muted">Platform revenue: <strong id="adm-revenue">$0.00</strong></small>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Payment Success Rate</div>
+        <div id="adm-success-rate" class="pf-kpi-value mt-1">0.00%</div>
+        <small class="text-muted"><span id="adm-succ-count">0</span> succeeded / <span id="adm-fail-count">0</span> failed</small>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Risk &amp; Reconciliation</div>
+        <div id="adm-open-fraud" class="pf-kpi-value mt-1 text-danger">0</div>
+        <small class="text-muted">Open alerts (<span id="adm-crit-fraud">0</span> critical) · <span id="adm-recon-issues">0</span> recon gaps</small>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Ecosystem Scale</div>
+        <div id="adm-merchants-count" class="pf-kpi-value mt-1">0 / 0</div>
+        <small class="text-muted">Verified / Total merchants · <span id="adm-users-count">0</span> users</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="pf-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Financial Overview &amp; Settlement Mix</h2>
+          <button id="adm-refresh-btn" class="btn btn-outline-secondary btn-sm" type="button">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+        </div>
+        <canvas id="admin-overview-chart" height="140"></canvas>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="pf-card p-3 h-100">
+        <h2 class="h6 fw-bold mb-3">Pending Merchant KYC Queue</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr class="text-muted small">
+                <th>Business</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody id="adm-pending-merchants-body">
+              <tr><td colspan="3" class="text-muted small">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="pf-card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 fw-bold mb-0">Recent Platform Payments</h2>
+          <a href="/payments" class="small text-decoration-none">View all</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr class="text-muted small">
+                <th>Reference</th>
+                <th>Amount</th>
+                <th>Fee</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="adm-recent-payments-body">
+              <tr><td colspan="4" class="text-muted small">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="pf-card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 fw-bold mb-0">Latest Fraud Alerts</h2>
+          <a href="/fraud" class="small text-decoration-none">Investigate</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr class="text-muted small">
+                <th>Alert</th>
+                <th>Score</th>
+                <th>Level</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="adm-recent-alerts-body">
+              <tr><td colspan="4" class="text-muted small">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/dashboards.js"></script>
+{% endblock %}
