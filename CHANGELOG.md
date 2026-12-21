@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 17 (Reporting & Analytics)**:
+  - `AnalyticsQueryEngine` and Pydantic report schemas for daily payment performance, monthly transaction rollups, merchant scorecards, refund breakdowns, and method approval funnels.
+  - `ReportExporter` generating formatted multi-section ReportLab PDFs and formula-safe CSV exports reusing `sanitize_csv_cell`.
+  - Role-scoped `AnalyticsService`, `/api/v1/reports/*` REST endpoints, and integration tests.
 - **Phases 13–15 (Admin, Merchant & Customer Dashboards + Enterprise Bootstrap 5 UI)**:
   - `DashboardService` and `/api/v1/dashboards/{admin,merchant,customer}` endpoints with strict RBAC scoping.
   - Complete responsive HTML5/CSS3/Bootstrap 5/Chart.js frontend served via FastAPI Jinja2 templates across `/login`, `/register`, `/admin`, `/merchant`, `/customer`, `/payments`, `/transactions`, `/refunds`, `/wallets`, `/fraud`, `/settlements`, `/analytics`, and `/settings`.
