@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
+from app.audit.service import AuditService
 from app.core.constants import MerchantStatus, UserRole
 from app.core.exceptions import AuthorizationError, ConflictError, ValidationError
 from app.core.identifiers import generate_reference
@@ -146,6 +147,13 @@ class MerchantService(BaseService):
             ),
         )
         self.reviews.create(review)
+        AuditService(self.session).record_event(
+            action="merchant.verification_submitted",
+            resource_type="merchant",
+            resource_id=merchant.id,
+            actor_user_id=actor_id,
+            details={"status": merchant.status},
+        )
         self.session.commit()
         return merchant, review
 
@@ -199,6 +207,13 @@ class MerchantService(BaseService):
             reviewed_at=now,
         )
         self.reviews.create(review)
+        AuditService(self.session).record_event(
+            action="merchant.verification_reviewed",
+            resource_type="merchant",
+            resource_id=merchant.id,
+            actor_user_id=reviewer_id,
+            details={"decision": payload.decision, "status": merchant.status},
+        )
         self.session.commit()
         return merchant, review
 

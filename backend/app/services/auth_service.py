@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
+from app.audit.service import AuditService
 from app.core.config import Settings, get_settings
 from app.core.constants import UserRole
 from app.core.exceptions import (
@@ -137,6 +138,15 @@ class AuthService(BaseService):
             user_agent=user_agent,
             verification_token=verification_jwt,
         )
+        AuditService(self.session, settings=self.settings).record_event(
+            action="auth.registered",
+            resource_type="user",
+            resource_id=user.id,
+            actor_user_id=user.id,
+            actor_role=payload.account_type.value,
+            ip_address=ip_address,
+            details={"username": user.username},
+        )
         self.session.commit()
         return user, tokens
 
@@ -207,6 +217,14 @@ class AuthService(BaseService):
             if user.failed_login_attempts >= self.settings.max_failed_login_attempts:
                 user.locked_until = now + timedelta(minutes=self.settings.account_lockout_minutes)
             self.users.save(user)
+            AuditService(self.session, settings=self.settings).record_event(
+                action="auth.login_failed",
+                resource_type="user",
+                resource_id=user.id,
+                actor_user_id=user.id,
+                ip_address=ip_address,
+                details={"failed_attempts": user.failed_login_attempts},
+            )
             self.session.commit()
             raise AuthenticationError("Invalid email/username or password.")
 
@@ -220,6 +238,14 @@ class AuthService(BaseService):
             user=user,
             ip_address=ip_address,
             user_agent=user_agent,
+        )
+        AuditService(self.session, settings=self.settings).record_event(
+            action="auth.login_success",
+            resource_type="user",
+            resource_id=user.id,
+            actor_user_id=user.id,
+            ip_address=ip_address,
+            details={"session_id": tokens.session_id},
         )
         self.session.commit()
         return user, tokens
@@ -294,6 +320,12 @@ class AuthService(BaseService):
             and not user_session.is_revoked
         ):
             self.sessions.revoke_session(user_session)
+            AuditService(self.session, settings=self.settings).record_event(
+                action="auth.logout",
+                resource_type="user_session",
+                resource_id=user_session.id,
+                actor_user_id=user_id,
+            )
             self.session.commit()
 
     def change_password(self, user: User, payload: ChangePasswordRequest) -> None:
@@ -305,6 +337,12 @@ class AuthService(BaseService):
         user.password_hash = hash_password(payload.new_password, rounds=self.settings.bcrypt_rounds)
         self.users.save(user)
         self.sessions.revoke_all_for_user(user.id)
+        AuditService(self.session, settings=self.settings).record_event(
+            action="auth.password_changed",
+            resource_type="user",
+            resource_id=user.id,
+            actor_user_id=user.id,
+        )
         self.session.commit()
 
     def assign_role(self, *, target_user_id: str, role_name: UserRole, actor_id: str) -> User:
@@ -317,6 +355,13 @@ class AuthService(BaseService):
         if role is None:
             raise NotFoundError(f"Role '{role_name.value}' not found.")
         self.roles.assign_role_to_user(user=target, role=role, assigned_by=actor_id)
+        AuditService(self.session, settings=self.settings).record_event(
+            action="auth.role_assigned",
+            resource_type="user",
+            resource_id=target.id,
+            actor_user_id=actor_id,
+            details={"assigned_role": role_name.value},
+        )
         self.session.commit()
         return self.users.get_with_roles(target_user_id) or target
 
