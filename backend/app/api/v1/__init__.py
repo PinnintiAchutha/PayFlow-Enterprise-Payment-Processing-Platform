@@ -13,6 +13,7 @@ from app.api.v1.notifications import router as notifications_router
 from app.api.v1.payments import router as payments_router
 from app.api.v1.reconciliation import router as reconciliation_router
 from app.api.v1.refunds import router as refunds_router
+from app.api.v1.reports import router as reports_router
 from app.api.v1.settlements import router as settlements_router
 from app.api.v1.transactions import router as transactions_router
 from app.api.v1.users import router as users_router
@@ -34,3 +35,4 @@ v1_router.include_router(settlements_router)
 v1_router.include_router(reconciliation_router)
 v1_router.include_router(notifications_router)
 v1_router.include_router(dashboards_router)
+v1_router.include_router(reports_router)
