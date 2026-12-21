@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 12 (Reconciliation Engine)**:
+  - `ReconciliationBatchRepository` and `ReconciliationRecordRepository` querying period transactions and unresolved discrepancies.
+  - `ReconciliationMatcher` & `ReconciliationService` comparing internal records against gateway snapshots, flagging `amount_mismatch`, `status_mismatch`, `missing_in_gateway`, and `missing_internally`, and resolving discrepancies cleanly.
+  - `/api/v1/reconciliation/*` endpoints and integration tests.
 - **Phase 11 (Settlement Processing)**:
   - `SettlementRepository` and `SettlementItemRepository` selecting eligible unsettled completed payment and refund transactions without double-batching.
   - `SettlementService` calculating net payouts (`gross - fees - refunds`), simulating payout execution, handling bounded retries, cancelling/releasing batches, and posting `LedgerService` settlement clearing journals.
