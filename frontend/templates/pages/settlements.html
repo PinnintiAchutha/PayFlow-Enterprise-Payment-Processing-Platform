@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="settlements-page-root" class="vstack gap-4">
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="pf-card p-3 h-100">
+        <h2 class="h6 fw-bold mb-3">Schedule Settlement Batch</h2>
+        <form id="stl-schedule-form" class="row g-2 align-items-end">
+          <div class="col-7">
+            <label class="form-label small fw-semibold mb-1">Merchant UUID</label>
+            <input id="stl-merchant-id" type="text" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-2">
+            <label class="form-label small fw-semibold mb-1">Currency</label>
+            <input id="stl-currency" type="text" value="USD" class="form-control form-control-sm" maxlength="3">
+          </div>
+          <div class="col-3">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Schedule</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="pf-card p-3 h-100">
+        <h2 class="h6 fw-bold mb-3">Run Reconciliation Batch (Last 24h Auto-Simulated)</h2>
+        <button id="recon-run-btn" type="button" class="btn btn-outline-primary btn-sm">Run Reconciliation Now</button>
+        <span id="recon-summary-text" class="ms-3 small text-muted"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pf-card p-3">
+    <h2 class="h6 fw-bold mb-2">Merchant Settlement Batches</h2>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr class="text-muted small">
+            <th>Reference</th>
+            <th>Gross</th>
+            <th>Fees</th>
+            <th>Refunds</th>
+            <th>Net Payout</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="stl-table-body">
+          <tr><td colspan="7" class="text-muted small">Loading settlements...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pf-card p-3">
+    <h2 class="h6 fw-bold mb-2">Reconciliation Batches</h2>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr class="text-muted small">
+            <th>Batch Ref</th>
+            <th>Internal</th>
+            <th>Gateway</th>
+            <th>Matched</th>
+            <th>Discrepancies</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="recon-table-body">
+          <tr><td colspan="6" class="text-muted small">Loading batches...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/operations.js"></script>
+{% endblock %}

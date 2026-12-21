@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="fraud-page-root" class="vstack gap-4">
+  <div class="row g-3">
+    <div class="col-md-3"><div class="pf-kpi-card p-3"><div class="pf-kpi-label">Total Alerts</div><div id="frd-total" class="pf-kpi-value">0</div></div></div>
+    <div class="col-md-3"><div class="pf-kpi-card p-3"><div class="pf-kpi-label">Open / Escalated</div><div id="frd-open" class="pf-kpi-value text-warning">0</div></div></div>
+    <div class="col-md-3"><div class="pf-kpi-card p-3"><div class="pf-kpi-label">Confirmed Fraud</div><div id="frd-confirmed" class="pf-kpi-value text-danger">0</div></div></div>
+    <div class="col-md-3"><div class="pf-kpi-card p-3"><div class="pf-kpi-label">Avg Risk Score</div><div id="frd-avg-score" class="pf-kpi-value">0.00</div></div></div>
+  </div>
+
+  <div class="pf-card p-3">
+    <h2 class="h6 fw-bold mb-3">Dry-Run Fraud Scoring Simulator</h2>
+    <form id="frd-eval-form" class="row g-2 align-items-end">
+      <div class="col-md-3"><input id="frd-merchant-id" type="text" class="form-control form-control-sm" placeholder="Merchant UUID" required></div>
+      <div class="col-md-3"><input id="frd-customer-id" type="text" class="form-control form-control-sm" placeholder="Customer User UUID" required></div>
+      <div class="col-md-2"><input id="frd-amount" type="number" step="0.01" min="0.01" value="1500.00" class="form-control form-control-sm" required></div>
+      <div class="col-md-2"><input id="frd-country" type="text" maxlength="2" placeholder="Country (US/GB)" class="form-control form-control-sm"></div>
+      <div class="col-md-2"><button type="submit" class="btn btn-dark btn-sm w-100">Evaluate Risk</button></div>
+    </form>
+    <div id="frd-eval-result" class="mt-2 small text-muted"></div>
+  </div>
+
+  <div class="pf-card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h6 fw-bold mb-0">Fraud Alerts Queue</h2>
+      <div class="d-flex gap-2">
+        <select id="frd-status-filter" class="form-select form-select-sm" style="width:160px;">
+          <option value="">All Statuses</option>
+          <option value="open">Open</option>
+          <option value="escalated">Escalated</option>
+          <option value="investigating">Investigating</option>
+          <option value="confirmed_fraud">Confirmed Fraud</option>
+          <option value="false_positive">False Positive</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <button id="frd-refresh-btn" class="btn btn-outline-secondary btn-sm" type="button">Refresh</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr class="text-muted small">
+            <th>Alert Ref</th>
+            <th>Score</th>
+            <th>Level</th>
+            <th>Rules</th>
+            <th>Status</th>
+            <th class="text-end">Disposition</th>
+          </tr>
+        </thead>
+        <tbody id="frd-table-body">
+          <tr><td colspan="6" class="text-muted small">Loading fraud queue...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/operations.js"></script>
+{% endblock %}

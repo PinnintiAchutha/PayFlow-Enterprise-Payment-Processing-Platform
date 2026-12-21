@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phases 13–15 (Admin, Merchant & Customer Dashboards + Enterprise Bootstrap 5 UI)**:
+  - `DashboardService` and `/api/v1/dashboards/{admin,merchant,customer}` endpoints with strict RBAC scoping.
+  - Complete responsive HTML5/CSS3/Bootstrap 5/Chart.js frontend served via FastAPI Jinja2 templates across `/login`, `/register`, `/admin`, `/merchant`, `/customer`, `/payments`, `/transactions`, `/refunds`, `/wallets`, `/fraud`, `/settlements`, `/analytics`, and `/settings`.
+  - Shared `PayFlow` browser API client (`api.js`, `auth.js`, `dashboards.js`, `operations.js`) with pagination, search/filters, CSV/JSON downloads, notification badge dropdown, and form feedback toasts.
 - **Phase 16 (Notification System)**:
   - `NotificationRepository` with filtered pagination, unread badge counting, and bulk mark-read queries.
   - `NotificationService` & message templates hooked automatically into `PaymentService`, `RefundService`, and `SettlementService`.
