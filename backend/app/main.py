@@ -11,6 +11,7 @@ from app.api.router import api_router
 from app.api.v1.health import router as health_router
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, get_logger
+from app.core.openapi import configure_openapi
 from app.middleware.api_usage import APIUsageTelemetryMiddleware
 from app.middleware.error_handler import register_exception_handlers
 from app.middleware.rate_limit import RateLimitMiddleware
@@ -77,6 +78,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health_router)
     app.include_router(api_router)
     app.include_router(web_router)
+    configure_openapi(app, cfg)
 
     return app
 
