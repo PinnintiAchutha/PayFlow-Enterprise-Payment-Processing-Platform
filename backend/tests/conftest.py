@@ -8,7 +8,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 from app.core.constants import Environment
 from app.core.database import get_db
 from app.main import create_app
@@ -22,6 +22,7 @@ def test_settings() -> Settings:
         environment=Environment.TESTING,
         database_url="sqlite:///:memory:",
         secret_key="test-secret-key-for-payflow-suite-min-32-chars",
+        bcrypt_rounds=4,
         log_format="text",
         rate_limit_enabled=False,
     )
@@ -56,6 +57,7 @@ def client(db_session: Session, test_settings: Settings) -> Generator[TestClient
         yield db_session
 
     app.dependency_overrides[get_db] = _override_get_db
+    app.dependency_overrides[get_settings] = lambda: test_settings
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
