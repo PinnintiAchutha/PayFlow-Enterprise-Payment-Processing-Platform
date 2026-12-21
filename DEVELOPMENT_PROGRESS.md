@@ -17,11 +17,11 @@ This document tracks verified phase-by-phase engineering progress across all 20 
 | Phase 9 | Ledger and accounting engine | Completed | PRs #35-#38: Double-entry Chart of Accounts, balanced journal posting, trial balance, automated payment & refund ledger hooks (74 tests passing) |
 | Phase 10 | Fraud detection and risk management | Completed | PRs #39-#41: FraudRuleEngine (9 rules), FraudAlertRepository/Service, investigation lifecycle, `/api/v1/fraud/*` APIs & PaymentService block/review hook (80 tests passing) |
 | Phase 11 | Settlement processing | Completed | PRs #42-#44: SettlementRepository/Service, fee & refund deduction batching, simulated payout/retry/cancel, ledger payout clearing, `/api/v1/settlements/*` APIs (83 tests passing) |
-| Phase 12 | Reconciliation engine | In Progress | Next up: Simulated gateway record comparison, discrepancy detection & auto/manual resolution |
+| Phase 12 | Reconciliation engine | Completed | PRs #45-#47: ReconciliationMatcher, ReconciliationService, discrepancy detection (`amount_mismatch`, `status_mismatch`, `missing_in_gateway`, `missing_internally`), resolution workflow, `/api/v1/reconciliation/*` APIs (88 tests passing) |
 | Phase 13 | Admin dashboard | Pending | - |
 | Phase 14 | Merchant dashboard | Pending | - |
 | Phase 15 | Customer dashboard | Pending | - |
-| Phase 16 | Notification system | Pending | - |
+| Phase 16 | Notification system | In Progress | Next up: Notification repository, event dispatcher, and `/api/v1/notifications/*` APIs |
 | Phase 17 | Reporting and analytics | Pending | - |
 | Phase 18 | Security and audit management | Pending | - |
 | Phase 19 | API documentation, integration testing and optimization | Pending | - |
