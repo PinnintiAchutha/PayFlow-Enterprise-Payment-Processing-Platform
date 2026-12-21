@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.cache import get_cache_manager
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
+from app.core.diagnostics import SystemDiagnosticsRunner
 from app.notifications.webhook_dispatcher import WebhookPayloadSigner
 from app.schemas.common import SuccessResponse
 from app.security.dependencies import AuthPrincipal, require_permissions
@@ -193,6 +194,35 @@ def test_sign_webhook(
             "timestamp": signed.timestamp,
             "signature_header": signed.signature_header,
             "payload_json": signed.payload_json,
+        },
+        request_id=getattr(request.state, "request_id", None),
+    )
+
+
+@router.get("/diagnostics", response_model=SuccessResponse[dict[str, Any]])
+def get_system_diagnostics(
+    request: Request,
+    _: AuthPrincipal = Depends(require_permissions(PermissionCode.ADMIN_DASHBOARD)),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> SuccessResponse[dict[str, Any]]:
+    """Run deep diagnostic probes across DB, schema, ledger invariants, audit chain, and cache."""
+    report = SystemDiagnosticsRunner(db, settings=settings).run_all()
+    return SuccessResponse(
+        message="System diagnostics completed.",
+        data={
+            "overall_healthy": report.overall_healthy,
+            "environment": report.environment,
+            "checked_at": report.checked_at.isoformat(),
+            "components": [
+                {
+                    "component": comp.component,
+                    "healthy": comp.healthy,
+                    "latency_ms": comp.latency_ms,
+                    "details": comp.details,
+                }
+                for comp in report.components
+            ],
         },
         request_id=getattr(request.state, "request_id", None),
     )
