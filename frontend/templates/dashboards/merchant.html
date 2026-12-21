@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="merchant-dashboard-root" class="vstack gap-4">
+  <div id="merch-onboarding-card" class="pf-card p-4 d-none">
+    <h2 class="h5 fw-bold mb-1">Register Merchant Profile</h2>
+    <p class="text-muted small mb-3">Create your verified merchant profile to accept simulated payments and receive settlements.</p>
+    <form id="merch-register-form" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold">Business Name</label>
+        <input id="mr-business-name" type="text" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold">Legal Entity Name</label>
+        <input id="mr-legal-name" type="text" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Registration Number</label>
+        <input id="mr-reg-number" type="text" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Category</label>
+        <select id="mr-category" class="form-select">
+          <option value="retail">Retail</option>
+          <option value="saas">SaaS</option>
+          <option value="marketplace">Marketplace</option>
+          <option value="gaming">Gaming</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Support Email</label>
+        <input id="mr-support-email" type="email" class="form-control" required>
+      </div>
+      <div class="col-12">
+        <button type="submit" class="btn btn-primary">Register Merchant</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="merch-profile-banner" class="pf-card p-3 d-none">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="small text-muted">Active Merchant Profile</div>
+        <div class="h5 fw-bold mb-0">
+          <span id="merch-name">-</span>
+          <span id="merch-status-badge" class="ms-2"></span>
+        </div>
+        <small class="text-muted">Code: <span id="merch-code">-</span> · Payout currency: <span id="merch-currency">USD</span></small>
+      </div>
+      <div class="d-flex gap-2">
+        <button id="merch-submit-kyc-btn" class="btn btn-outline-primary btn-sm d-none" type="button">
+          Submit for KYC Verification
+        </button>
+        <button id="merch-schedule-stl-btn" class="btn btn-success btn-sm" type="button">
+          <i class="bi bi-bank me-1"></i>Schedule Settlement
+        </button>
+        <button id="merch-refresh-btn" class="btn btn-outline-secondary btn-sm" type="button">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Gross Sales</div>
+        <div id="merch-gross-sales" class="pf-kpi-value mt-1">$0.00</div>
+        <small class="text-muted">Platform fees: <strong id="merch-fees-paid">$0.00</strong></small>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Net Sales</div>
+        <div id="merch-net-sales" class="pf-kpi-value mt-1">$0.00</div>
+        <small class="text-muted"><span id="merch-succ-payments">0</span> captured / <span id="merch-fail-payments">0</span> failed</small>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Unsettled Payout Balance</div>
+        <div id="merch-unsettled-net" class="pf-kpi-value mt-1 text-primary">$0.00</div>
+        <small class="text-muted"><span id="merch-unsettled-count">0</span> unsettled transactions</small>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Settled Payouts</div>
+        <div id="merch-settled-total" class="pf-kpi-value mt-1">$0.00</div>
+        <small class="text-muted">Refunds: <strong id="merch-refund-volume">$0.00</strong> · API keys: <span id="merch-api-clients">0</span></small>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="pf-card p-3 h-100">
+        <h2 class="h6 fw-bold mb-3">Merchant Revenue &amp; Settlement Breakdown</h2>
+        <canvas id="merchant-overview-chart" height="150"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="pf-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 fw-bold mb-0">Recent Merchant Payments</h2>
+          <a href="/transactions" class="small text-decoration-none">Full ledger</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr class="text-muted small">
+                <th>Reference</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="merch-recent-payments-body">
+              <tr><td colspan="4" class="text-muted small">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/dashboards.js"></script>
+{% endblock %}

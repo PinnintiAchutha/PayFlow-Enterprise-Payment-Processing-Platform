@@ -22,4 +22,18 @@ def test_auth_pages_and_static_assets_serve_cleanly(client: TestClient) -> None:
     assert client.get("/static/css/payflow.css").status_code == 200
     assert client.get("/static/js/api.js").status_code == 200
     assert client.get("/static/js/auth.js").status_code == 200
+    assert client.get("/static/js/dashboards.js").status_code == 200
     assert client.get("/static/images/payflow-mark.svg").status_code == 200
+
+
+def test_role_dashboard_pages_render_html(client: TestClient) -> None:
+    """Admin, merchant, and customer portal routes render responsive templates."""
+    for path, marker in [
+        ("/admin", "admin-dashboard-root"),
+        ("/merchant", "merchant-dashboard-root"),
+        ("/customer", "customer-dashboard-root"),
+    ]:
+        res = client.get(path)
+        assert res.status_code == 200
+        assert marker in res.text
+        assert "pf-sidebar" in res.text
