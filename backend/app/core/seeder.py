@@ -150,18 +150,38 @@ class EnterpriseSeeder:
         wallets_created = 0
 
         seed_users = [
-            ("admin@payflow.local", "payflow_admin", "Platform Super Admin", UserRole.SUPER_ADMIN),
-            ("risk@payflow.local", "risk_analyst", "Senior Risk Analyst", UserRole.RISK_ANALYST),
             (
-                "finance@payflow.local",
+                "admin@payflow.example.com",
+                "payflow_admin",
+                "Platform Super Admin",
+                UserRole.SUPER_ADMIN,
+            ),
+            (
+                "risk@payflow.example.com",
+                "risk_analyst",
+                "Senior Risk Analyst",
+                UserRole.RISK_ANALYST,
+            ),
+            (
+                "finance@payflow.example.com",
                 "finance_ops",
                 "Finance Operations",
                 UserRole.FINANCE_OPERATOR,
             ),
-            ("merchant1@payflow.local", "nova_merchant", "Nova Commerce Owner", UserRole.MERCHANT),
-            ("merchant2@payflow.local", "apex_merchant", "Apex Cloud Owner", UserRole.MERCHANT),
-            ("customer1@payflow.local", "alice_buyer", "Alice Buyer", UserRole.CUSTOMER),
-            ("customer2@payflow.local", "bob_buyer", "Bob Buyer", UserRole.CUSTOMER),
+            (
+                "merchant1@payflow.example.com",
+                "nova_merchant",
+                "Nova Commerce Owner",
+                UserRole.MERCHANT,
+            ),
+            (
+                "merchant2@payflow.example.com",
+                "apex_merchant",
+                "Apex Cloud Owner",
+                UserRole.MERCHANT,
+            ),
+            ("customer1@payflow.example.com", "alice_buyer", "Alice Buyer", UserRole.CUSTOMER),
+            ("customer2@payflow.example.com", "bob_buyer", "Bob Buyer", UserRole.CUSTOMER),
         ]
 
         user_map: dict[str, User] = {}
@@ -229,7 +249,7 @@ class EnterpriseSeeder:
                     legal_name=lname,
                     registration_number=reg_no,
                     business_category=cat,
-                    support_email=f"support+{uname}@payflow.local",
+                    support_email=f"support+{uname}@payflow.example.com",
                     settlement_currency=Currency.USD.value,
                     status=MerchantStatus.VERIFIED.value,
                 )
