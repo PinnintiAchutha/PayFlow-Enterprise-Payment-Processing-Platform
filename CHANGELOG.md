@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 16 (Notification System)**:
+  - `NotificationRepository` with filtered pagination, unread badge counting, and bulk mark-read queries.
+  - `NotificationService` & message templates hooked automatically into `PaymentService`, `RefundService`, and `SettlementService`.
+  - `/api/v1/notifications/*` endpoints (`list`, `unread-count`, `read`, `read-all`, `archive`, admin `send`) and integration tests.
 - **Phase 12 (Reconciliation Engine)**:
   - `ReconciliationBatchRepository` and `ReconciliationRecordRepository` querying period transactions and unresolved discrepancies.
   - `ReconciliationMatcher` & `ReconciliationService` comparing internal records against gateway snapshots, flagging `amount_mismatch`, `status_mismatch`, `missing_in_gateway`, and `missing_internally`, and resolving discrepancies cleanly.
