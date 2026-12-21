@@ -10,8 +10,10 @@ from app.core.cache import get_cache_manager
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.diagnostics import SystemDiagnosticsRunner
+from app.core.exceptions import AuthorizationError
 from app.notifications.webhook_dispatcher import WebhookPayloadSigner
 from app.schemas.common import SuccessResponse
+from app.security.api_key_auth import APIKeyPrincipal, get_api_key_principal
 from app.security.dependencies import AuthPrincipal, require_permissions
 from app.security.rbac import PermissionCode
 from app.services.job_runner import (
@@ -223,6 +225,29 @@ def get_system_diagnostics(
                 }
                 for comp in report.components
             ],
+        },
+        request_id=getattr(request.state, "request_id", None),
+    )
+
+
+@router.get("/programmatic/ping", response_model=SuccessResponse[dict[str, Any]])
+def programmatic_api_key_ping(
+    request: Request,
+    api_principal: APIKeyPrincipal = Depends(get_api_key_principal),
+) -> SuccessResponse[dict[str, Any]]:
+    """Verify programmatic X-API-Key authentication and minimum telemetry scope."""
+    if not api_principal.has_scope("reports:read"):
+        raise AuthorizationError(
+            "API key lacks required 'reports:read' or wildcard '*' scope.",
+            details={"client_prefix": api_principal.api_client.key_prefix},
+        )
+    return SuccessResponse(
+        message="Programmatic API key verified.",
+        data={
+            "client_name": api_principal.api_client.client_name,
+            "key_prefix": api_principal.api_client.key_prefix,
+            "owner_user_id": api_principal.owner_user.id,
+            "scopes": sorted(api_principal.scopes),
         },
         request_id=getattr(request.state, "request_id", None),
     )

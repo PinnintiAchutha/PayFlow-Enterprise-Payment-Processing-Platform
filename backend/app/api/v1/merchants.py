@@ -1,13 +1,18 @@
 """Merchant onboarding, profile management, and KYC verification REST endpoints."""
 
+from dataclasses import asdict
+
 from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.orm import Session
 
+from app.audit.kyc_screening import BeneficialOwner, SimulatedComplianceScreener
 from app.core.constants import UserRole
 from app.core.database import get_db
 from app.merchants.service import MerchantService
 from app.schemas.common import PaginatedResponse, PaginationMeta, PaginationParams, SuccessResponse
 from app.schemas.users_merchants import (
+    MerchantComplianceScreenRequest,
+    MerchantComplianceScreenResponse,
     MerchantRegisterRequest,
     MerchantResponse,
     MerchantUpdateRequest,
@@ -216,5 +221,36 @@ def list_merchant_verification_reviews(
     return SuccessResponse(
         message="Merchant verification reviews retrieved.",
         data=[MerchantVerificationReviewResponse.model_validate(r) for r in reviews],
+        request_id=getattr(request.state, "request_id", None),
+    )
+
+
+@router.post(
+    "/compliance-screen",
+    response_model=SuccessResponse[MerchantComplianceScreenResponse],
+)
+def run_merchant_compliance_screen(
+    payload: MerchantComplianceScreenRequest,
+    request: Request,
+    _: AuthPrincipal = Depends(require_permissions(PermissionCode.MERCHANTS_VERIFY)),
+) -> SuccessResponse[MerchantComplianceScreenResponse]:
+    """Run simulated AML watchlist, PEP, and UBO compliance screening."""
+    owners = [
+        BeneficialOwner(
+            full_name=owner.full_name,
+            ownership_percent=owner.ownership_percent,
+            country_code=owner.country_code,
+            is_pep=owner.is_pep,
+        )
+        for owner in payload.beneficial_owners
+    ]
+    result = SimulatedComplianceScreener().screen_merchant_onboarding(
+        legal_name=payload.legal_name,
+        country_code=payload.country_code,
+        beneficial_owners=owners,
+    )
+    return SuccessResponse(
+        message="Compliance screening completed.",
+        data=MerchantComplianceScreenResponse.model_validate(asdict(result)),
         request_id=getattr(request.state, "request_id", None),
     )

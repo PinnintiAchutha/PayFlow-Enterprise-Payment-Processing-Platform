@@ -162,3 +162,38 @@ class APIClientCreatedResponse(APIClientResponse):
     """Returned once upon creation or rotation with the raw simulated API key."""
 
     raw_api_key: str
+
+
+class BeneficialOwnerScreenItem(PayFlowBaseSchema):
+    """Beneficial owner declaration for simulated KYC/AML screening."""
+
+    full_name: str = Field(..., min_length=2, max_length=150)
+    ownership_percent: Decimal = Field(..., gt=Decimal("0"), le=Decimal("100"))
+    country_code: str = Field(..., min_length=2, max_length=2, pattern=r"^[A-Z]{2}$")
+    is_pep: bool = False
+
+
+class MerchantComplianceScreenRequest(PayFlowBaseSchema):
+    """Request to run simulated AML watchlist and UBO screening on a merchant."""
+
+    legal_name: str = Field(..., min_length=2, max_length=200)
+    country_code: str = Field(..., min_length=2, max_length=2, pattern=r"^[A-Z]{2}$")
+    beneficial_owners: list[BeneficialOwnerScreenItem] = Field(default_factory=list)
+
+
+class WatchlistMatchResponse(PayFlowBaseSchema):
+    """Individual watchlist match detail."""
+
+    matched_entry: str
+    list_name: str
+    similarity_score: float
+    subject_name: str
+
+
+class MerchantComplianceScreenResponse(PayFlowBaseSchema):
+    """Automated simulated KYC/AML screening outcome."""
+
+    decision: str
+    risk_points: int
+    matches: list[WatchlistMatchResponse]
+    findings: list[str]
