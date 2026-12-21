@@ -11,6 +11,7 @@ from app.api.v1.health import router as health_router
 from app.api.v1.ledger import router as ledger_router
 from app.api.v1.merchants import router as merchants_router
 from app.api.v1.notifications import router as notifications_router
+from app.api.v1.operations import router as operations_router
 from app.api.v1.payments import router as payments_router
 from app.api.v1.reconciliation import router as reconciliation_router
 from app.api.v1.refunds import router as refunds_router
@@ -38,3 +39,4 @@ v1_router.include_router(notifications_router)
 v1_router.include_router(dashboards_router)
 v1_router.include_router(reports_router)
 v1_router.include_router(audit_router)
+v1_router.include_router(operations_router)
