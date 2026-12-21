@@ -89,3 +89,67 @@ class PaymentResponse(PayFlowBaseSchema):
     captured_at: datetime | None = None
     cancelled_at: datetime | None = None
     created_at: datetime
+
+
+class BatchPaymentCSVRequest(PayFlowBaseSchema):
+    """Request payload for bulk CSV simulated payment batch execution."""
+
+    raw_csv: str = Field(..., min_length=10, max_length=500_000)
+    dry_run: bool = False
+    max_rows: int = Field(default=500, ge=1, le=2000)
+
+
+class BatchRowOutcomeResponse(PayFlowBaseSchema):
+    """Outcome summary for an individual row in a bulk CSV batch."""
+
+    row_number: int
+    succeeded: bool
+    payment_reference: str | None = None
+    amount: Decimal | None = None
+    error_message: str | None = None
+
+
+class BatchExecutionResponse(PayFlowBaseSchema):
+    """Summary of bulk CSV batch validation or execution."""
+
+    batch_reference: str
+    dry_run: bool
+    total_rows: int
+    valid_rows: int
+    succeeded_count: int
+    failed_count: int
+    total_accepted_amount: Decimal
+    row_outcomes: list[BatchRowOutcomeResponse]
+
+
+class FXQuoteRequest(PayFlowBaseSchema):
+    """Request for a simulated Decimal-safe FX conversion quote."""
+
+    amount: Decimal = Field(..., gt=Decimal("0"))
+    source_currency: Currency
+    target_currency: Currency
+    spread_bps: int | None = Field(default=None, ge=0, le=2000)
+
+    @field_validator("amount", mode="before")
+    @classmethod
+    def reject_float_fx_amount(cls, value: Any) -> Decimal:
+        """Disallow raw float amounts before Pydantic coercion."""
+        if isinstance(value, float):
+            raise ValueError("Monetary amount must be provided as string or Decimal, never float.")
+        return to_decimal(value)
+
+
+class FXQuoteResponse(PayFlowBaseSchema):
+    """Immutable simulated FX conversion quote."""
+
+    quote_reference: str
+    source_currency: Currency
+    target_currency: Currency
+    source_amount: Decimal
+    mid_rate: Decimal
+    applied_rate: Decimal
+    spread_bps: int
+    gross_converted_amount: Decimal
+    fx_fee_target_amount: Decimal
+    net_converted_amount: Decimal
+    expires_at: datetime

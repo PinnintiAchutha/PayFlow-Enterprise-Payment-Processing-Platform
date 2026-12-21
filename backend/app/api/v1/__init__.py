@@ -6,6 +6,7 @@ from app.api.v1.api_clients import router as api_clients_router
 from app.api.v1.audit import router as audit_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.dashboards import router as dashboards_router
+from app.api.v1.disputes import router as disputes_router
 from app.api.v1.fraud import router as fraud_router
 from app.api.v1.health import router as health_router
 from app.api.v1.ledger import router as ledger_router
@@ -37,6 +38,7 @@ v1_router.include_router(settlements_router)
 v1_router.include_router(reconciliation_router)
 v1_router.include_router(notifications_router)
 v1_router.include_router(dashboards_router)
+v1_router.include_router(disputes_router)
 v1_router.include_router(reports_router)
 v1_router.include_router(audit_router)
 v1_router.include_router(operations_router)
