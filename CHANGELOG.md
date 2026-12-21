@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 5 (Payment Processing Engine)**:
+  - Internal `SimulatedPaymentGateway` with deterministic QA hooks and HMAC signature verification.
+  - `PaymentStateMachine` enforcing lifecycle transitions and `IdempotencyService` preventing duplicate charges.
+  - `PaymentService` and `/api/v1/payments/*` endpoints for initiation, capture, cancellation, and history.
 - **Phase 4 (Database Models & Migrations)**:
   - Complete 26-table normalized relational schema across wallets, payments, transactions, refunds, double-entry ledger, fraud alerts, settlements, reconciliation, notifications, and hash-chained audit logs.
   - Alembic configuration (`alembic.ini`, `migrations/env.py`) and initial schema revision verified via upgrade/downgrade tests.
