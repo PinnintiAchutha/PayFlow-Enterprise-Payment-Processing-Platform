@@ -11,6 +11,7 @@ from app.core.config import Settings, get_settings
 from app.core.constants import (
     MAX_SINGLE_PAYMENT_AMOUNT,
     MIN_PAYMENT_AMOUNT,
+    Currency,
     MerchantStatus,
     PaymentStatus,
     TransactionStatus,
@@ -34,6 +35,7 @@ from app.schemas.payments import (
     PaymentResponse,
 )
 from app.services.base import BaseService
+from app.services.ledger_service import LedgerService
 
 _PRIVILEGED_PAYMENT_READ_ROLES = frozenset(
     {
@@ -67,8 +69,6 @@ class PaymentService(BaseService):
     def _compute_fees(
         self, amount: Decimal, merchant: Merchant, currency: str
     ) -> tuple[Decimal, Decimal]:
-        from app.core.constants import Currency
-
         curr = Currency(currency)
         rate = (
             merchant.custom_fee_rate
@@ -249,6 +249,15 @@ class PaymentService(BaseService):
                 notes=payload.description,
             )
             self.transactions.create(tx)
+            if is_completed:
+                LedgerService(self.session).record_payment_capture_journal(
+                    payment_reference=payment.payment_reference,
+                    gross_amount=amount,
+                    fee_amount=fee_amount,
+                    net_amount=net_amount,
+                    currency=payload.currency,
+                    commit=False,
+                )
 
         response = PaymentResponse.model_validate(payment)
         if idempotency_key:
@@ -322,6 +331,15 @@ class PaymentService(BaseService):
             existing_tx.net_amount = net_amount
             existing_tx.gateway_reference = cap_res.gateway_reference
             self.transactions.save(existing_tx)
+
+        LedgerService(self.session).record_payment_capture_journal(
+            payment_reference=payment.payment_reference,
+            gross_amount=capture_amount,
+            fee_amount=fee_amount,
+            net_amount=net_amount,
+            currency=Currency(payment.currency),
+            commit=False,
+        )
 
         self.session.commit()
         return PaymentResponse.model_validate(payment)

@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 9 (Ledger & Accounting Engine)**:
+  - `LedgerAccountRepository` and `LedgerEntryRepository` with accounting normal-balance rules.
+  - `LedgerService` enforcing balanced double-entry journals and trial balance verification.
+  - `/api/v1/ledger/*` endpoints and automatic journal posting hooks in `PaymentService` and `RefundService`.
 - **Phase 8 (Wallet Management)**:
   - `WalletRepository` with optimistic row-version locking (`version`) preventing double-spending.
   - `WalletService` supporting atomic credit/debit, peer-to-peer transfers, 24h/30d limit checks, freeze controls, and statements.
