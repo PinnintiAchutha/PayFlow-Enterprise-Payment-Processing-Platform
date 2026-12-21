@@ -6,8 +6,8 @@ This document tracks verified phase-by-phase engineering progress across all 20 
 
 | Phase | Title | Status | Notes |
 |---|---|---|---|
-| Phase 1 | Project architecture and foundation | In Progress | Repository initialization, core configuration, logging, exceptions, money utilities |
-| Phase 2 | Authentication and authorization | Pending | - |
+| Phase 1 | Project architecture and foundation | Completed | PRs #1-#5: core settings, logging, exceptions, Decimal money engine, DB session/base repo, FastAPI app, Docker & docs (19 unit tests passing) |
+| Phase 2 | Authentication and authorization | In Progress | Next up: bcrypt hashing, JWT tokens, RBAC models & permissions, session tracking |
 | Phase 3 | User and merchant management | Pending | - |
 | Phase 4 | Database models and migrations | Pending | - |
 | Phase 5 | Payment processing engine | Pending | - |
