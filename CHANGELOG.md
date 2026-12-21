@@ -5,6 +5,11 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 3 (User & Merchant Management)**:
+  - Normalized `Customer`, `Merchant`, `MerchantVerificationReview`, and `APIClient` models and schemas.
+  - `UserProfileService` with customer auto-provisioning, billing preferences, and admin activation controls.
+  - `MerchantService` with business onboarding, KYC submission/review workflow, and payout masking.
+  - `APIClientService` and `/api/v1/api-clients/*` endpoints with hashed keys, rotation, and revocation.
 - **Phase 2 (Authentication & Authorization)**:
   - Bcrypt password policy, typed JWT access/refresh/verification tokens, and RBAC permission catalog.
   - Normalized `Role`, `Permission`, `RolePermission`, `User`, `UserRoleAssignment`, and `UserSession` models.
