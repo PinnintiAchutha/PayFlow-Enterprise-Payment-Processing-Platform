@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 11 (Settlement Processing)**:
+  - `SettlementRepository` and `SettlementItemRepository` selecting eligible unsettled completed payment and refund transactions without double-batching.
+  - `SettlementService` calculating net payouts (`gross - fees - refunds`), simulating payout execution, handling bounded retries, cancelling/releasing batches, and posting `LedgerService` settlement clearing journals.
+  - `/api/v1/settlements/*` endpoints with merchant ownership scoping and integration tests.
 - **Phase 10 (Fraud Detection & Risk Management)**:
   - `FraudRuleEngine` with 9 deterministic risk scoring rules (`HighAmountRule`, `VelocitySpikeRule`, `RepeatedFailureBurstRule`, `GeoCountryMismatchRule`, `NewAccountHighValueRule`, `HighRiskMerchantCategoryRule`, `RoundAmountStructuringRule`, `RefundAbuseHistoryRule`, `OffHoursHighValueRule`).
   - `FraudAlertRepository` and `FraudService` supporting behavioral signal extraction, alert escalation, analyst assignment, resolution validation, and risk disposition reporting.
