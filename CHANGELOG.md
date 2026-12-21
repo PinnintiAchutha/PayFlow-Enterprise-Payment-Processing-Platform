@@ -5,6 +5,10 @@ All notable changes to PayFlow are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 10 (Fraud Detection & Risk Management)**:
+  - `FraudRuleEngine` with 9 deterministic risk scoring rules (`HighAmountRule`, `VelocitySpikeRule`, `RepeatedFailureBurstRule`, `GeoCountryMismatchRule`, `NewAccountHighValueRule`, `HighRiskMerchantCategoryRule`, `RoundAmountStructuringRule`, `RefundAbuseHistoryRule`, `OffHoursHighValueRule`).
+  - `FraudAlertRepository` and `FraudService` supporting behavioral signal extraction, alert escalation, analyst assignment, resolution validation, and risk disposition reporting.
+  - `/api/v1/fraud/*` endpoints and automatic `PaymentService` fraud blocking/review hooks.
 - **Phase 9 (Ledger & Accounting Engine)**:
   - `LedgerAccountRepository` and `LedgerEntryRepository` with accounting normal-balance rules.
   - `LedgerService` enforcing balanced double-entry journals and trial balance verification.

@@ -18,9 +18,15 @@ from app.core.constants import (
     TransactionType,
     UserRole,
 )
-from app.core.exceptions import AuthorizationError, ComplianceViolationError, ValidationError
+from app.core.exceptions import (
+    AuthorizationError,
+    ComplianceViolationError,
+    FraudBlockedError,
+    ValidationError,
+)
 from app.core.identifiers import generate_reference
 from app.core.money import calculate_fee, quantize_amount, validate_positive_amount
+from app.fraud.service import FraudService
 from app.models.payments_wallets import Payment, Transaction
 from app.models.users_merchants import Merchant
 from app.payments.gateway import GatewayAuthRequest, SimulatedPaymentGateway
@@ -150,6 +156,56 @@ class PaymentService(BaseService):
         fee_amount, net_amount = self._compute_fees(amount, merchant, payload.currency.value)
         payment_ref = generate_reference("pay")
 
+        fraud_service = FraudService(self.session, settings=self.settings)
+        risk_eval, _ = fraud_service.evaluate_payment_risk(
+            amount=amount,
+            currency=payload.currency.value,
+            merchant_id=merchant.id,
+            customer_user_id=customer_user_id,
+            payment_method=payload.payment_method.value,
+            persist_alert=False,
+        )
+
+        if risk_eval.recommended_action == "block":
+            blocked_payment = Payment(
+                payment_reference=payment_ref,
+                idempotency_key=idempotency_key,
+                merchant_id=merchant.id,
+                customer_user_id=customer_user_id,
+                wallet_id=payload.wallet_id,
+                amount=amount,
+                fee_amount=Decimal("0.0000"),
+                net_amount=Decimal("0.0000"),
+                captured_amount=Decimal("0.0000"),
+                refunded_amount=Decimal("0.0000"),
+                currency=payload.currency.value,
+                payment_method=payload.payment_method.value,
+                simulated_instrument_last4=self._extract_last4(payload.simulated_token),
+                status=PaymentStatus.FAILED.value,
+                failure_code="FRAUD_BLOCKED",
+                failure_reason="Payment blocked by automated fraud and risk controls.",
+                description=payload.description,
+                metadata_json=json.dumps(payload.metadata, default=str),
+            )
+            self.payments.create(blocked_payment)
+            alert = fraud_service.create_alert_from_evaluation(
+                evaluation=risk_eval,
+                merchant_id=merchant.id,
+                user_id=customer_user_id,
+                payment_id=blocked_payment.id,
+            )
+            self.session.commit()
+            raise FraudBlockedError(
+                "Payment blocked by automated fraud and risk controls.",
+                details={
+                    "payment_reference": blocked_payment.payment_reference,
+                    "alert_reference": alert.alert_reference,
+                    "risk_score": risk_eval.score,
+                    "risk_level": risk_eval.risk_level.value,
+                    "triggered_rules": [rule.rule_code for rule in risk_eval.triggered_rules],
+                },
+            )
+
         payment = Payment(
             payment_reference=payment_ref,
             idempotency_key=idempotency_key,
@@ -169,6 +225,13 @@ class PaymentService(BaseService):
             metadata_json=json.dumps(payload.metadata, default=str),
         )
         self.payments.create(payment)
+        if risk_eval.recommended_action == "review":
+            fraud_service.create_alert_from_evaluation(
+                evaluation=risk_eval,
+                merchant_id=merchant.id,
+                user_id=customer_user_id,
+                payment_id=payment.id,
+            )
 
         auth_res = self.gateway.authorize(
             GatewayAuthRequest(
