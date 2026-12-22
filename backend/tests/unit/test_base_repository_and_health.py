@@ -2,16 +2,20 @@
 
 from fastapi.testclient import TestClient
 from sqlalchemy import String, create_engine
-from sqlalchemy.orm import Mapped, Session, mapped_column, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core.database import check_database_health
 from app.core.exceptions import NotFoundError
-from app.models.base import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin
+from app.models.base import SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin
 from app.repositories.base import BaseRepository
 
 
-class SampleItem(Base, UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin):
+class _IsolatedBase(DeclarativeBase):
+    """Isolated declarative registry so test tables do not pollute app Base.metadata."""
+
+
+class SampleItem(_IsolatedBase, UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin):
     """Temporary test model verifying mixins and BaseRepository behavior."""
 
     __tablename__ = "test_sample_items"
