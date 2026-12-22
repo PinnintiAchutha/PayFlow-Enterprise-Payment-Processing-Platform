@@ -2,9 +2,17 @@
 
 All notable changes to PayFlow are documented in this file.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-22
 
 ### Added
+- **Phase 20 (Final Verification, Deployment & Documentation)**:
+  - Release verification suite (`scripts/verify_release.py`) validating codebase LOC inventory, Decimal/offline AST invariants, isolated Alembic upgrade to head, idempotent seeding, accounting invariants, hash-chain integrity, and system diagnostics.
+  - Static AST & PCI security compliance scanner (`scripts/security_audit_scan.py`) and OpenAPI 3.x / Markdown catalog exporter (`scripts/export_openapi.py`, `docs/api_endpoints_catalog.md`).
+  - Hardened production deployment manifests (`deployment/nginx/payflow.conf`, `deployment/docker/Dockerfile.prod`, `deployment/compose/docker-compose.prod.yml`, `deployment/systemd/payflow.service`).
+  - Complete technical documentation (`docs/api_documentation.md`, `docs/module_documentation.md`, `docs/security_guide.md`, `docs/testing_guide.md`, `docs/deployment_guide.md`).
+- **Phase 19 (API Documentation, Integration Testing, Optimization & Advanced Engines)**:
+  - Enterprise domain engines: `MarketplaceEscrow` split payments, `WebhookDLQ` replay, `DualControlGovernance`, `ChargebackSLA` & `Arbitration`, `TokenizedPaymentVault`, `FXRateEngine` & `FXRevaluation`, `MerchantOnboardingWizard` & `TierUnderwriting`, `AccountingPeriodCloseEngine`, `IntercompanyEliminationEngine`, `CheckoutSessionEngine` (simulated EMV 3DS2), `BAI2`/`MT940` statement parser, `ISO20022Exporter` (`pain.001` / `camt.053`), `TreasurySweepAutopilot`, `SettlementAgingEngine`, `ChargebackMonitoringEngine`, `WalletMultiCurrencyConverter`, `SQLQueryProfiler`, `CursorPaginator`, `APIVersioningMiddleware`, `PayFlowClient` HTTPX SDK, and `payflow-cli`.
+  - Alembic index optimization (`a1b2c3d4e5f6_add_payments_wallet_id_index.py`) and comprehensive unit, integration, RBAC, OWASP security, validation boundary, E2E, and performance test suites.
 - **Phase 18 (Security & Audit Management)**:
   - `AuditLogRepository` & `APIUsageLogRepository` with hash-chain traversal, retention cleanup, and telemetry metrics.
   - `AuditService` implementing SHA-256 hash chaining, tamper detection, PII redaction, and retention purge hooks in `AuthService` and `MerchantService`.
