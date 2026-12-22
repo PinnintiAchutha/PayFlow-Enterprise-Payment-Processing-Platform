@@ -20,6 +20,7 @@ from app.api.v1.payments import router as payments_router
 from app.api.v1.reconciliation import router as reconciliation_router
 from app.api.v1.refunds import router as refunds_router
 from app.api.v1.reports import router as reports_router
+from app.api.v1.risk_analytics import router as risk_analytics_router
 from app.api.v1.settlements import router as settlements_router
 from app.api.v1.transactions import router as transactions_router
 from app.api.v1.treasury_ops import router as treasury_ops_router
@@ -37,6 +38,7 @@ v1_router.include_router(payments_router)
 v1_router.include_router(payment_links_router)
 v1_router.include_router(transactions_router)
 v1_router.include_router(refunds_router)
+v1_router.include_router(risk_analytics_router)
 v1_router.include_router(wallets_router)
 v1_router.include_router(ledger_router)
 v1_router.include_router(fraud_router)
