@@ -127,7 +127,7 @@ class Payment(Base, UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Optimi
         String(36), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True
     )
     wallet_id: Mapped[str | None] = mapped_column(
-        String(36), ForeignKey("wallets.id", ondelete="SET NULL"), nullable=True
+        String(36), ForeignKey("wallets.id", ondelete="SET NULL"), nullable=True, index=True
     )
     amount: Mapped[Decimal] = mapped_column(MoneyColumnType, nullable=False)
     fee_amount: Mapped[Decimal] = mapped_column(
