@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: payflow-postgres
+    environment:
+      POSTGRES_USER: payflow
+      POSTGRES_PASSWORD: payflow_dev_password
+      POSTGRES_DB: payflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - payflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payflow -d payflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: payflow-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: payflow-api
+    environment:
+      PAYFLOW_ENVIRONMENT: development
+      PAYFLOW_DATABASE_URL: postgresql+psycopg2://payflow:payflow_dev_password@postgres:5432/payflow
+      PAYFLOW_REDIS_URL: redis://redis:6379/0
+      PAYFLOW_SECRET_KEY: payflow-docker-dev-secret-key-min-32-chars
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  payflow_pgdata:

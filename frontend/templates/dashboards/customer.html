@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="customer-dashboard-root" class="vstack gap-4">
+  <div class="row g-3">
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Wallet Balance</div>
+        <div id="cust-wallet-balance" class="pf-kpi-value mt-1 text-success">$0.00</div>
+        <small class="text-muted"><span id="cust-wallet-count">0</span> active virtual wallet(s)</small>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Total Spent</div>
+        <div id="cust-total-spent" class="pf-kpi-value mt-1">$0.00</div>
+        <small class="text-muted"><span id="cust-succ-count">0</span> completed payments</small>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Total Refunded</div>
+        <div id="cust-total-refunded" class="pf-kpi-value mt-1">$0.00</div>
+        <small class="text-muted"><span id="cust-refund-count">0</span> completed refund(s)</small>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+      <div class="pf-kpi-card p-3">
+        <div class="pf-kpi-label">Quick Actions</div>
+        <div class="d-flex gap-2 mt-2">
+          <a href="/payments" class="btn btn-primary btn-sm">Pay Merchant</a>
+          <a href="/wallets" class="btn btn-outline-secondary btn-sm">Manage Wallets</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <div class="pf-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">My Virtual Wallets</h2>
+          <button id="cust-create-wallet-btn" class="btn btn-outline-primary btn-sm" type="button">
+            + Create USD Wallet
+          </button>
+        </div>
+        <div id="cust-wallets-list" class="vstack gap-2">
+          <div class="text-muted small">Loading wallets...</div>
+        </div>
+        <form id="cust-quick-topup-form" class="mt-3 pt-3 border-top row g-2 align-items-end">
+          <div class="col-7">
+            <label class="form-label small fw-semibold mb-1">Top-up Amount (USD)</label>
+            <input id="cust-topup-amount" type="number" step="0.01" min="1" value="100.00" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-5">
+            <button type="submit" class="btn btn-success btn-sm w-100">Top Up Wallet</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="pf-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 fw-bold mb-0">Recent Payments</h2>
+          <a href="/payments" class="small text-decoration-none">Open Payment Center</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr class="text-muted small">
+                <th>Reference</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="cust-recent-payments-body">
+              <tr><td colspan="4" class="text-muted small">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/dashboards.js"></script>
+{% endblock %}

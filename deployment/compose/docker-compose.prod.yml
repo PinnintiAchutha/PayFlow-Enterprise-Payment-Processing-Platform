@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: payflow-prod-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-payflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in environment}
+      POSTGRES_DB: ${POSTGRES_DB:-payflow}
+    volumes:
+      - payflow_prod_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-payflow} -d ${POSTGRES_DB:-payflow}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: payflow-prod-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - payflow_prod_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    build:
+      context: ../..
+      dockerfile: deployment/docker/Dockerfile.prod
+    container_name: payflow-prod-migrate
+    environment:
+      PAYFLOW_ENVIRONMENT: production
+      PAYFLOW_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-payflow}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-payflow}
+      PAYFLOW_SECRET_KEY: ${PAYFLOW_SECRET_KEY:?Set PAYFLOW_SECRET_KEY (>= 32 chars)}
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: ../..
+      dockerfile: deployment/docker/Dockerfile.prod
+    container_name: payflow-prod-api
+    restart: unless-stopped
+    environment:
+      PAYFLOW_ENVIRONMENT: production
+      PAYFLOW_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-payflow}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-payflow}
+      PAYFLOW_REDIS_URL: redis://redis:6379/0
+      PAYFLOW_SECRET_KEY: ${PAYFLOW_SECRET_KEY:?Set PAYFLOW_SECRET_KEY (>= 32 chars)}
+      PAYFLOW_RATE_LIMIT_ENABLED: "true"
+      PAYFLOW_CACHE_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  payflow_prod_pgdata:
+  payflow_prod_redis:

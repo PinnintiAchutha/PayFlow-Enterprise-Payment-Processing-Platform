@@ -1,0 +1,29 @@
+[Unit]
+Description=PayFlow Enterprise Payment Processing Platform API
+After=network.target postgresql.service redis.service
+Wants=postgresql.service redis.service
+
+[Service]
+Type=exec
+User=payflow
+Group=payflow
+WorkingDirectory=/opt/payflow
+Environment="PYTHONPATH=/opt/payflow/backend"
+EnvironmentFile=/etc/payflow/payflow.env
+ExecStartPre=/opt/payflow/.venv/bin/alembic upgrade head
+ExecStart=/opt/payflow/.venv/bin/uvicorn app.main:app \
+    --app-dir /opt/payflow/backend \
+    --host 127.0.0.1 \
+    --port 8000 \
+    --workers 4 \
+    --proxy-headers
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/payflow
+
+[Install]
+WantedBy=multi-user.target

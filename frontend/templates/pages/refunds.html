@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="refunds-page-root" class="vstack gap-4">
+  <div class="pf-card p-3">
+    <h2 class="h6 fw-bold mb-3">Request or Issue Refund</h2>
+    <form id="ref-create-form" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Payment ID</label>
+        <input id="ref-payment-id" type="text" class="form-control form-control-sm" placeholder="Captured Payment UUID" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Amount (blank = full)</label>
+        <input id="ref-amount" type="number" step="0.01" min="0.01" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Reason</label>
+        <input id="ref-reason" type="text" class="form-control form-control-sm" value="Customer requested return" required>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary btn-sm w-100">Submit Refund</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="pf-card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h6 fw-bold mb-0">Refunds Registry</h2>
+      <button id="ref-refresh-btn" type="button" class="btn btn-outline-secondary btn-sm">Refresh</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr class="text-muted small">
+            <th>Reference</th>
+            <th>Payment ID</th>
+            <th>Amount</th>
+            <th>Partial</th>
+            <th>Status</th>
+            <th>Reason</th>
+            <th class="text-end">Review</th>
+          </tr>
+        </thead>
+        <tbody id="ref-table-body">
+          <tr><td colspan="7" class="text-muted small">Loading refunds...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/operations.js"></script>
+{% endblock %}

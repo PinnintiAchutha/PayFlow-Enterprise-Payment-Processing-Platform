@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="payments-page-root" class="vstack gap-4">
+  <div class="pf-card p-3">
+    <h2 class="h6 fw-bold mb-3">Initiate Simulated Payment</h2>
+    <form id="pay-create-form" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Merchant ID</label>
+        <input id="pay-merchant-id" type="text" class="form-control form-control-sm" placeholder="Merchant UUID" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Amount</label>
+        <input id="pay-amount" type="number" step="0.01" min="0.50" value="99.00" class="form-control form-control-sm" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Currency</label>
+        <select id="pay-currency" class="form-select form-select-sm">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+          <option value="INR">INR</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Method</label>
+        <select id="pay-method" class="form-select form-select-sm">
+          <option value="simulated_card">Simulated Card</option>
+          <option value="wallet">Virtual Wallet</option>
+          <option value="simulated_bank_transfer">Bank Transfer</option>
+          <option value="simulated_upi">Simulated UPI</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Capture Mode &amp; Simulation</label>
+        <div class="input-group input-group-sm">
+          <select id="pay-auto-capture" class="form-select">
+            <option value="true">Auto-Capture</option>
+            <option value="false">Authorize Only</option>
+          </select>
+          <select id="pay-sim-outcome" class="form-select">
+            <option value="">Normal</option>
+            <option value="decline">Force Decline</option>
+            <option value="timeout">Force Timeout</option>
+          </select>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <input id="pay-token" type="text" class="form-control form-control-sm" value="tok_sim_visa_4242" placeholder="Simulated Instrument Token">
+      </div>
+      <div class="col-md-4">
+        <input id="pay-idempotency" type="text" class="form-control form-control-sm" placeholder="Optional Idempotency-Key">
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <input id="pay-description" type="text" class="form-control form-control-sm" placeholder="Description">
+        <button type="submit" class="btn btn-primary btn-sm text-nowrap">Process Payment</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="pf-card p-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h6 fw-bold mb-0">Payments History</h2>
+      <div class="d-flex gap-2">
+        <select id="pay-filter-status" class="form-select form-select-sm" style="width:160px;">
+          <option value="">All Statuses</option>
+          <option value="captured">Captured</option>
+          <option value="authorized">Authorized</option>
+          <option value="failed">Failed</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="refunded">Refunded</option>
+        </select>
+        <button id="pay-refresh-btn" class="btn btn-outline-secondary btn-sm" type="button">Filter / Refresh</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr class="text-muted small">
+            <th>Reference</th>
+            <th>ID</th>
+            <th>Amount</th>
+            <th>Fee</th>
+            <th>Method</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="pay-table-body">
+          <tr><td colspan="7" class="text-muted small">Loading payments...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center small text-muted">
+      <span id="pay-page-info">Page 1</span>
+      <div class="btn-group btn-group-sm">
+        <button id="pay-prev-btn" class="btn btn-outline-secondary" type="button">Previous</button>
+        <button id="pay-next-btn" class="btn btn-outline-secondary" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/operations.js"></script>
+{% endblock %}

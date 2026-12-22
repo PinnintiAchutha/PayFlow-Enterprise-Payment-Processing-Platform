@@ -1,0 +1,129 @@
+:root {
+  --pf-sidebar-bg: #0f172a;
+  --pf-sidebar-hover: #1e293b;
+  --pf-accent: #0284c7;
+  --pf-accent-soft: #e0f2fe;
+  --pf-surface: #f8fafc;
+  --pf-card-border: #e2e8f0;
+  --pf-text-muted: #64748b;
+}
+
+body {
+  background-color: var(--pf-surface);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #0f172a;
+}
+
+.pf-shell {
+  min-height: 100vh;
+}
+
+.pf-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background-color: var(--pf-sidebar-bg);
+  color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+.pf-sidebar .nav-link {
+  color: #cbd5e1;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pf-sidebar .nav-link:hover,
+.pf-sidebar .nav-link.active {
+  background-color: var(--pf-sidebar-hover);
+  color: #ffffff;
+}
+
+.pf-sidebar .nav-section {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  margin-top: 1.15rem;
+  margin-bottom: 0.35rem;
+  padding-left: 0.85rem;
+}
+
+.pf-topbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--pf-card-border);
+  height: 62px;
+}
+
+.pf-kpi-card {
+  background: #ffffff;
+  border: 1px solid var(--pf-card-border);
+  border-radius: 0.75rem;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.pf-kpi-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+.pf-kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pf-text-muted);
+}
+
+.pf-kpi-value {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pf-card {
+  background: #ffffff;
+  border: 1px solid var(--pf-card-border);
+  border-radius: 0.75rem;
+}
+
+.pf-auth-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);
+}
+
+.pf-auth-card {
+  max-width: 460px;
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pf-badge-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35em 0.65em;
+  border-radius: 999px;
+}
+
+.pf-loading-overlay {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pf-loading-overlay.active {
+  display: inline-flex;
+}
+
+@media (max-width: 991.98px) {
+  .pf-sidebar {
+    width: 100%;
+    min-height: auto;
+  }
+}
