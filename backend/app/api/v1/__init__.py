@@ -22,6 +22,7 @@ from app.api.v1.settlements import router as settlements_router
 from app.api.v1.transactions import router as transactions_router
 from app.api.v1.users import router as users_router
 from app.api.v1.wallets import router as wallets_router
+from app.api.v1.webhooks import router as webhooks_router
 
 v1_router = APIRouter()
 v1_router.include_router(health_router)
@@ -43,4 +44,5 @@ v1_router.include_router(disputes_router)
 v1_router.include_router(escrow_router)
 v1_router.include_router(reports_router)
 v1_router.include_router(audit_router)
+v1_router.include_router(webhooks_router)
 v1_router.include_router(operations_router)
